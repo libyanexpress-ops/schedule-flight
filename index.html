@@ -187,6 +187,14 @@ button,select,input{touch-action:manipulation}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-left:6px;vertical-align:middle}
 .dp .dh button.cl{width:auto;padding:0 12px;font-size:13px;font-weight:700;font-family:inherit}
 .dp>button small{margin-right:0!important}
+.sub{font-size:12px;color:var(--mut);margin:-4px 0 12px}
+.fc .left{margin-left:auto;color:var(--blue);font-weight:700}
+.modal.cf{z-index:50;align-items:center!important;padding:16px!important}
+.modal.cf .card{max-width:380px;border-radius:20px!important;text-align:center}
+.cmsg{color:var(--mut);font-size:15px;line-height:1.7;margin:6px 0 4px}.cmsg b{color:var(--ink)}
+.nx.dang{background:#c62828}
+.modal.cf .card .nav{position:static!important;margin:18px 0 0!important;padding:0!important;box-shadow:none!important;background:none!important}
+.modal.cf .card{padding-bottom:20px!important}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
 
@@ -345,8 +353,8 @@ const store={
   save(){try{localStorage.setItem("flog",JSON.stringify(this.list))}catch(e){}},
   async add(f){
     f.createdAt=Date.now();
-    if(DEMO){f.id="d"+Date.now();this.list.push(f);this.save();this.emit([f.id]);return}
-    await this.db.collection("flights").add(f);
+    if(DEMO){f.id="d"+Date.now();this.list.push(f);this.save();this.emit([f.id]);return f.id}
+    const ref=await this.db.collection("flights").add(f);return ref.id;
   },
   async update(id,f){
     f.updatedAt=Date.now();
@@ -460,7 +468,7 @@ function next(){const s=STEPS[step];s.read&&s.read();const ok=s.ok?s.ok():true;i
 function back(){const s=STEPS[step];s.read&&s.read();if(step===0){staffHome();return}step--;while(step>0&&STEPS[step].skip&&STEPS[step].skip())step--;renderStep()}
 async function send(){
   const b=$("#send");b.disabled=true;b.textContent="جاري الإرسال...";
-  try{const r=finalize();await store.add(r);
+  try{const r=finalize();const id=await store.add(r);rememberMine(id);
     app.innerHTML=topBar("تسجيل رحلة","staff")+`<div class="wrap"><div class="card ok"><div class="ic"></div>
     <div class="q" style="margin-bottom:6px">تم تسجيل الرحلة</div><div style="color:var(--mut);direction:ltr">${esc(r.flt)} · ${esc(r.route)} · ${fmtDate(r.date)}</div></div>
     <button class="big" onclick="startForm()">+ تسجيل رحلة أخرى</button><div style="height:10px"></div>
@@ -468,14 +476,42 @@ async function send(){
   }catch(e){b.disabled=false;b.textContent="إرسال";$("#err").textContent="فشل الإرسال: "+e.message}
 }
 function startForm(){F={date:today(),paxmode:"PAX"};step=0;renderStep()}
+/* ---------- رحلات الموظف: تعديل/حذف خلال ساعتين من التسجيل ---------- */
+const STAFF_EDIT_MIN = 120;   // مدة السماح للموظف بالدقائق
+function mine(){try{return JSON.parse(localStorage.getItem("fmine")||"{}")}catch(e){return{}}}
+function rememberMine(id){if(!id)return;const m=mine();m[id]=Date.now();
+  for(const k in m)if(Date.now()-m[k]>STAFF_EDIT_MIN*60000)delete m[k];
+  try{localStorage.setItem("fmine",JSON.stringify(m))}catch(e){}}
+function minsLeft(id){const t=mine()[id];if(!t)return 0;return Math.max(0,Math.ceil(STAFF_EDIT_MIN-(Date.now()-t)/60000))}
+const staffCan=id=>minsLeft(id)>0;
+const isDash=()=>location.hash==="#firas"||location.hash==="#search";
+const fmtLeft=m=>m>=60?`${Math.floor(m/60)} س ${m%60} د`:`${m} د`;
 function staffHome(){
-  const t=sorted(store.list.filter(x=>x.date===today()));
+  const t=store.list.filter(x=>staffCan(x.id)).sort((a,b)=>(mine()[b.id]||0)-(mine()[a.id]||0));
   app.innerHTML=topBar("سجل الرحلات","staff")+`<div class="wrap">
    <button class="big" onclick="startForm()" style="padding:24px;font-size:20px">+ تسجيل رحلة جديدة</button>
-   <div style="height:14px"></div><div class="card"><h2>رحلات اليوم (${t.length})</h2>
-   ${t.length?t.map(x=>`<div class="fl"><div><b>${esc(x.flt)}</b> · <b>${esc(x.route)}</b><br><span>${esc(x.reg)} · STD ${esc(x.std)}Z · ATD ${esc(x.atd)}Z</span></div>
-   <span class="badge ${delayCls(x.delay)}" style="font-size:13px;padding:3px 9px">${delayText(x.delay)}</span></div>`).join(""):`<div class="empty">لا توجد رحلات مسجلة اليوم</div>`}
+   <div style="height:14px"></div><div class="card"><h2>رحلاتك المسجلة</h2>
+   <div class="sub">تقدر تعدل أو تحذف الرحلة خلال ساعتين من تسجيلها، وبعدها تختفي من هنا.</div>
+   ${t.length?t.map(x=>`<div class="fc b${delayCls(x.delay)}" onclick="edit('${x.id}')">
+      <div class="r1"><b>${esc(x.flt)}</b><span class="rt">${esc(x.route)}</span><span class="badge ${delayCls(x.delay)}">${delayText(x.delay)}</span></div>
+      <div class="r2">${fmtDate(x.date)} · ${esc(x.reg)} · STD ${esc(x.std)}Z → ATD ${esc(x.atd)}Z</div>
+      <div class="r3"><span>PAX <b>${esc(x.pax??"—")}</b></span><span>BAGS <b>${esc(x.bags||"—")}</b></span><span class="left">متبقي ${fmtLeft(minsLeft(x.id))}</span></div></div>`).join("")
+     :`<div class="empty">لا توجد رحلات قابلة للتعديل</div>`}
    </div></div>`;
+}
+setInterval(()=>{if(!location.hash&&staffOK()&&!document.querySelector(".modal")&&!app.querySelector(".prog"))staffHome()},30000);
+
+/* ---------- نافذة تأكيد خاصة (بدل نوافذ المتصفح) ---------- */
+function askConfirm(title,msg,okText="موافق",danger=false){
+  return new Promise(res=>{
+    const m=document.createElement("div");m.className="modal cf";
+    m.innerHTML=`<div class="card"><h2>${title}</h2>${msg?`<div class="cmsg">${msg}</div>`:""}
+     <div class="nav"><button class="nx ${danger?"dang":""}" id="cy">${okText}</button><button class="bk" id="cn">إغلاق</button></div></div>`;
+    document.body.appendChild(m);
+    const done=v=>{m.remove();res(v)};
+    m.querySelector("#cy").onclick=()=>done(true);m.querySelector("#cn").onclick=()=>done(false);
+    m.addEventListener("click",e=>{if(e.target===m)done(false)});
+  });
 }
 
 /* ================= الداشبورد ================= */
@@ -535,19 +571,24 @@ function openMenu(){
    <div class="dgrid"><button onclick="doExport('xlsx')">Excel</button><button onclick="doExport('pdf')">PDF</button><button onclick="doExport('png')">صورة</button></div>
    <button class="desk" onclick="closeMenu();setTimeout(()=>print(),200)">طباعة</button>
    <button onclick="go('')">فورم تسجيل رحلة</button>
-   <button onclick="ss.set('fpin','');ss.set('fstaff','');go('')" class="out">خروج</button></div>`;
+   <button onclick="logout()" class="out">خروج</button></div>`;
   document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
 }
+async function logout(){closeMenu();if(!await askConfirm("تسجيل الخروج؟","راح تحتاج الرمز باش تدخل مرة ثانية.","خروج",true))return;ss.set("fpin","");ss.set("fstaff","");go("")}
 function closeMenu(){const d=$(".drawer");if(d)d.remove()}
 function go(h){closeMenu();location.hash=h}
 
 /* ---------- تعديل / حذف ---------- */
-async function del(id){const x=store.list.find(f=>f.id===id);if(!confirm(`حذف الرحلة ${x.flt} بتاريخ ${fmtDate(x.date)}؟`))return;await store.remove(id);document.querySelector(".modal")?.remove();toast("تم الحذف");rerender()}
+async function del(id){const x=store.list.find(f=>f.id===id);if(!x)return;
+  if(!isDash()&&!staffCan(id)){toast("انتهت مدة التعديل (ساعتين)");document.querySelector(".modal")?.remove();staffHome();return}
+  if(!await askConfirm("حذف الرحلة؟",`<b dir="ltr">${esc(x.flt)} · ${esc(x.route)}</b><br>${fmtDate(x.date)} — الحذف نهائي وما يرجعش.`,"حذف",true))return;
+  await store.remove(id);document.querySelectorAll(".modal").forEach(m=>m.remove());toast("تم الحذف");rerender()}
 function edit(id){
   const x=store.list.find(f=>f.id===id);if(!x)return;
+  if(!isDash()&&!staffCan(id)){toast("انتهت مدة التعديل (ساعتين)");staffHome();return}
   const fld=(k,l,t="text")=>`<div><span class="lbl">${l}</span><input class="inp" id="e_${k}" type="${t}" value="${esc(x[k]??"")}"></div>`;
   const m=document.createElement("div");m.className="modal";
-  m.innerHTML=`<div class="card"><h2>تعديل الرحلة ${esc(x.flt)} · ${fmtDate(x.date)}</h2><div class="grid">
+  m.innerHTML=`<div class="card"><h2>تعديل الرحلة ${esc(x.flt)} · ${fmtDate(x.date)}</h2>${isDash()?"":`<div class="sub">متبقي ${fmtLeft(minsLeft(x.id))} للتعديل</div>`}<div class="grid">
    ${fld("date","التاريخ","date")}${fld("reg","REG")}${fld("route","ROUTE")}${fld("flt","FLT NO")}${fld("std","STD (Z)")}${fld("atd","ATD (Z)")}
    ${fld("dl","DL CODE")}${fld("pax",H10)}${fld("bags",H11)}</div>
    <div class="nav"><button class="nx" id="es">حفظ</button><button class="bk" id="ec">إلغاء</button></div>
@@ -557,6 +598,8 @@ function edit(id){
   m.querySelector("#es").onclick=async()=>{
     const u={};["date","reg","route","flt","std","atd","dl","pax","bags"].forEach(k=>{let v=m.querySelector("#e_"+k).value.trim();u[k]=k==="date"?v:(k==="std"||k==="atd")?normT(v):v.toUpperCase()});
     if(!okT(u.std)||!okT(u.atd)){toast("الوقت لازم يكون 24 ساعة مثل 07:00");return}
+    if(!isDash()&&!staffCan(id)){toast("انتهت مدة التعديل (ساعتين)");m.remove();staffHome();return}
+    if(!await askConfirm("حفظ التعديلات؟",`<b dir="ltr">${esc(u.flt)} · ${esc(u.route)}</b> — ${fmtDate(u.date)}`,"حفظ"))return;
     u.delay=(u.std!==x.std||u.atd!==x.atd)?delayMin(u.std,u.atd):x.delay; if(u.delay<=0&&!u.dl)u.dl="NIL";
     u.type=u.pax==="FERRY"?"FERRY":u.bags==="CARGO"?"CARGO":"PAX";
     await store.update(id,u);m.remove();toast("تم الحفظ");rerender();
@@ -796,7 +839,7 @@ async function pdfBlob(cv){
 
 
 /* ================= التوجيه ================= */
-function rerender(){if(location.hash==="#firas")dash();else if(location.hash==="#search"){const res=$("#res");if(res)res.innerHTML=resultsHTML()}}
+function rerender(){if(!location.hash){if(staffOK())staffHome();return}if(location.hash==="#firas")dash();else if(location.hash==="#search"){const res=$("#res");if(res)res.innerHTML=resultsHTML()}}
 function route(){closeMenu();const h=location.hash;
   if(h==="#firas")dashGate(dash);else if(h==="#search")dashGate(searchPage);else staffGate(staffHome);scrollTo(0,0)}
 store.on(ids=>{
