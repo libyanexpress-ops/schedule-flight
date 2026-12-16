@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>سجل الرحلات — الليبية السريعة</title>
 <meta name="theme-color" content="#1f3f8f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style>
 :root{--blue:#1f3f8f;--blue2:#2f5bc4;--bg:#eef2f8;--card:#fff;--ink:#16213a;--mut:#6b7590;--line:#d8deea;
 --g:#c6efce;--gt:#006100;--y:#ffe699;--yt:#7a5c00;--r:#ffc7ce;--rt:#9c0006}
@@ -190,6 +189,57 @@ button,select,input{touch-action:manipulation}
 .dp>button small{margin-right:0!important}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
+
+/* ===== شكل تطبيق — صناديق متناسقة ===== */
+html,body{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+*{-webkit-user-select:none;user-select:none}input,textarea,.xs td,.fc{-webkit-user-select:text;user-select:text}
+.inp,.fg input,.fg select,.bar select,.grid .inp{-webkit-appearance:none;appearance:none;height:54px;min-height:54px;border:1.5px solid var(--line);border-radius:14px;background-color:#fff;font-size:17px;font-weight:700;color:var(--ink);font-family:inherit;text-align:center;padding:0 14px;width:100%;box-shadow:0 1px 2px rgba(20,40,90,.04)}
+.inp:focus,.fg input:focus,.fg select:focus,.bar select:focus{outline:0;border-color:var(--blue2);box-shadow:0 0 0 3px rgba(47,91,196,.15)}
+input[type=date]{display:flex;align-items:center;justify-content:center;line-height:52px}
+input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7590' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:34px!important}
+.bar select{width:auto;min-width:150px;height:44px;min-height:44px;font-size:15px}
+.chips{grid-template-columns:repeat(2,1fr)}
+@media(min-width:520px){.chips{grid-template-columns:repeat(3,1fr)}}
+.chip{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:17px;padding:10px 6px;margin:0}
+.chip small{margin-top:2px}
+.row2{gap:10px}
+.nav button,.big{min-height:54px;border-radius:14px}
+.lbl{font-size:13px;font-weight:600;margin:12px 2px 6px}
+.fg{grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:900px){.fg{grid-template-columns:repeat(6,1fr)}}
+.fg label{font-weight:600}
+.fg input,.fg select{height:48px;min-height:48px;font-size:16px;border-radius:12px}
+.quick{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.quick::-webkit-scrollbar{display:none}
+.quick button{white-space:nowrap;height:36px;flex:0 0 auto}
+.fl2{display:grid;grid-template-columns:56px 1fr;align-items:center}
+.regs,.seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.regs button,.seg button{height:42px;padding:0 6px;border-radius:12px}
+.kpis{gap:10px}.kpi{border-radius:16px;min-height:92px}
+.sv-card{text-align:center}.sv-card .fname{direction:ltr;color:var(--mut);font-size:13px;margin:4px 0 14px;word-break:break-all}
+.sv-card .pv{width:100%;max-height:45vh;object-fit:contain;border-radius:10px;border:1px solid var(--line);margin-bottom:12px;-webkit-touch-callout:default;-webkit-user-select:auto}
+.busy{position:fixed;inset:0;background:rgba(10,20,45,.35);z-index:60;display:flex;align-items:center;justify-content:center}
+.busy>div{background:#fff;border-radius:16px;padding:18px 26px;font-weight:700;display:flex;gap:12px;align-items:center}
+.spin{width:22px;height:22px;border:3px solid #dfe5f1;border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.snap{position:fixed;left:-20000px;top:0;width:1100px;background:#fff;padding:16px}
+.snap .xs{box-shadow:none}
+.dsec{font-size:12px;color:var(--mut);margin:6px 4px 0}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dgrid button{border:0;background:#e8efff;color:var(--blue);border-radius:12px;height:48px;font-weight:800;font-size:15px;font-family:inherit}
+@media(pointer:coarse){.desk{display:none!important}}
+@media(max-width:760px){
+ .wrap{padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+ .card{border-radius:18px;padding:16px}
+ .q{font-size:21px;margin-bottom:14px}
+ .bar{gap:6px}.bar button{height:44px}
+ .dbar{display:grid;grid-template-columns:1fr auto;align-items:center}.dbar .sp{display:none}.dbar select{width:100%;height:46px}
+ .dbar .upd{grid-column:1/-1;order:3;text-align:center}.dbar .vt{height:46px;border-radius:12px;padding:0 14px}
+ .fl2{grid-template-columns:1fr}.fl2>span{margin-bottom:-2px}
+ .kpi b{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -463,7 +513,7 @@ function dash(){
   const ms=monthsAvail();if(selMonth!=="__all"&&!ms.includes(selMonth))selMonth="__all";
   const g=dashGroups();
   app.innerHTML=topBar("سجل الرحلات — الداشبورد","dash")+`<div class="wrap wide">
-   <div class="bar noprint"><select id="ms"><option value="__all">كل الشهور</option>${ms.map(m=>`<option value="${m}" ${m===selMonth?"selected":""}>${mLabel(m)}</option>`).join("")}</select>
+   <div class="bar dbar noprint"><select id="ms"><option value="__all">كل الشهور</option>${ms.map(m=>`<option value="${m}" ${m===selMonth?"selected":""}>${mLabel(m)}</option>`).join("")}</select>
     <span class="sp"></span><span class="upd"><i class="dot"></i>مباشر · ${nowZ()}</span><button class="vt" onclick="toggleView()">${document.body.classList.contains("sheetmode")?"بطاقات":"شكل الشيت"}</button></div>
    <div class="vw-sheet"><div class="pg">${sheetHTML(g,selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),true)}</div></div>
    <div class="vw-cards">${cardsHTML(g)}</div>
@@ -481,8 +531,9 @@ function openMenu(){
   d.innerHTML=`<div class="dbg" onclick="closeMenu()"></div><div class="dp">
    <div class="dh"><b>القائمة</b><button onclick="closeMenu()" class="cl">إغلاق</button></div>
    ${onSearch?`<button onclick="go('firas')">الشيت (الرئيسية)</button>`:`<button onclick="go('search')">البحث والفلترة<small>إحصائيات حسب الطائرة، الوجهة، الموعد...</small></button>`}
-   <button onclick="closeMenu();onSearch?exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search'):exportGroups(dashGroups(),selMonth==='__all'?'ALL MONTHS':mLabel(selMonth),'Flights_'+(selMonth==='__all'?'All':selMonth))">حفظ Excel<small>${onSearch?"نتائج البحث":"الشيت المعروض"}</small></button>
-   <button onclick="closeMenu();setTimeout(()=>print(),200)">طباعة / PDF</button>
+   <div class="dsec">حفظ ${onSearch?"نتائج البحث":"الشيت المعروض"}</div>
+   <div class="dgrid"><button onclick="doExport('xlsx')">Excel</button><button onclick="doExport('pdf')">PDF</button><button onclick="doExport('png')">صورة</button></div>
+   <button class="desk" onclick="closeMenu();setTimeout(()=>print(),200)">طباعة</button>
    <button onclick="go('')">فورم تسجيل رحلة</button>
    <button onclick="ss.set('fpin','');ss.set('fstaff','');go('')" class="out">خروج</button></div>`;
   document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
@@ -627,7 +678,7 @@ function resultsHTML(){
     ${kpi("مجموع الحقائب",r.reduce((a,x)=>a+bagN(x),0))}</div>
    <div class="brks noprint">${brk("حسب الطائرة",x=>x.reg,"pickReg")}${brk("حسب المسار",x=>x.route,"pickRoute")}${brk("حسب كود التأخير",x=>x.delay>0?(x.dl||"بدون كود"):"",null).replace("<h3>حسب كود التأخير</h3>","<h3>أسباب التأخير</h3>")}</div>
    <div class="bar noprint"><h2 style="margin:0">النتائج (${n})</h2><span class="sp"></span>
-    <button class="pri" onclick="exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search')">Excel النتائج</button><button onclick="print()">طباعة</button><button class="vt" onclick="toggleView()">عرض</button></div>
+    <button class="pri" onclick="doExport('xlsx')">Excel</button><button onclick="doExport('pdf')">PDF</button><button onclick="doExport('png')">صورة</button><button class="vt" onclick="toggleView()">عرض</button></div>
    ${n?`<div class="vw-sheet"><div class="pg">${sheetHTML(groupsFor(r),"SEARCH RESULTS",true)}</div></div><div class="vw-cards">${cardsHTML(groupsFor(r))}</div>`:`<div class="empty card">لا توجد رحلات تطابق الفلاتر</div>`}`;
 }
 function pickReg(r){FL.regs=[r];searchPage();scrollTo({top:0,behavior:"smooth"})}
@@ -635,8 +686,8 @@ function pickRoute(rt){const[a,...b]=rt.split("-");FL.dep=a;FL.arr=b.join("-");s
 
 /* ================= تصدير Excel بنفس شكل الشيت ================= */
 const EXCEL_LEFT_MARGIN = 55;   // عرض العمود الفارغ على اليسار — يخلي الجدول في وسط الشاشة (كبّره أو صغّره حسب شاشتك)
-async function exportGroups(groups,label,fname){
-  if(typeof ExcelJS==="undefined"){toast("مكتبة Excel لم تتحمل — تأكد من الإنترنت");return}
+async function excelBlob(groups,label){
+  if(typeof ExcelJS==="undefined")await loadScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
   const wb=new ExcelJS.Workbook();wb.creator="Libyan Express";
   const ws=wb.addWorksheet("Flights",{views:[{state:"frozen",xSplit:0,ySplit:5,showGridLines:false,zoomScale:100}],
     pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,
@@ -678,9 +729,70 @@ async function exportGroups(groups,label,fname){
   }
   ws.pageSetup.printArea=`B2:L${rn}`;
   const buf=await wb.xlsx.writeBuffer();
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  a.download=`${fname}_${today()}.xlsx`;a.click();
+  return new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
+/* ================= الحفظ: Excel / PDF / صورة — يخدم على الهاتف والكمبيوتر ================= */
+const isTouch=()=>matchMedia("(pointer:coarse)").matches||/iPhone|iPad|Android/i.test(navigator.userAgent);
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)&&window.__ld&&window.__ld[src])return ok();
+  const s=document.createElement("script");s.src=src;s.onload=()=>{(window.__ld=window.__ld||{})[src]=1;ok()};s.onerror=()=>no(new Error("تعذر تحميل المكتبة — تأكد من الإنترنت"));document.head.appendChild(s)})}
+function currentExport(){
+  if(location.hash==="#search")return{groups:groupsFor(filtered()),label:"SEARCH RESULTS",fname:"Flights_Search"};
+  return{groups:dashGroups(),label:selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),fname:"Flights_"+(selMonth==="__all"?"All":selMonth)};
+}
+function busy(on,t){let b=$(".busy");if(!on){b&&b.remove();return}if(!b){b=document.createElement("div");b.className="busy";document.body.appendChild(b)}b.innerHTML=`<div><i class="spin"></i>${t||"جاري التجهيز..."}</div>`}
+async function doExport(kind){
+  closeMenu();const {groups,label,fname}=currentExport();
+  if(!groups.some(g=>g.rows.length)){toast("لا توجد رحلات للحفظ");return}
+  busy(true);
+  try{
+    let blob,name=`${fname}_${today()}`;
+    if(kind==="xlsx"){blob=await excelBlob(groups,label);name+=".xlsx"}
+    else{
+      const cv=await sheetCanvas(groups,label);
+      if(kind==="png"){blob=await new Promise(r=>cv.toBlob(r,"image/png"));name+=".png"}
+      else{blob=await pdfBlob(cv);name+=".pdf"}
+    }
+    busy(false);saveBlob(blob,name,kind);
+  }catch(e){busy(false);toast("خطأ: "+e.message)}
+}
+function saveBlob(blob,name,kind){
+  const url=URL.createObjectURL(blob);
+  const dl=()=>{const a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)};
+  if(!isTouch()){dl();toast("تم الحفظ: "+name);return}
+  // الهاتف: نافذة بزر حفظ (لازم ضغطة مباشرة باش iPhone/Android يقبلو المشاركة)
+  const file=new File([blob],name,{type:blob.type});
+  const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+  const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="card sv-card"><h2>الملف جاهز</h2><div class="fname">${esc(name)}</div>
+   ${kind==="png"?`<img src="${url}" class="pv" alt="">`:""}
+   <button class="big" id="sv1">${canShare?"حفظ / مشاركة":"تنزيل الملف"}</button>
+   ${canShare?`<button class="big ghost" id="sv2" style="margin-top:8px">تنزيل مباشر</button>`:""}
+   <button class="big ghost" id="sv3" style="margin-top:8px">إغلاق</button>
+   ${kind==="png"?`<div class="hint">أو اضغط مطولاً على الصورة واختار "حفظ الصورة"</div>`:""}</div>`;
+  document.body.appendChild(m);
+  m.querySelector("#sv1").onclick=async()=>{if(canShare){try{await navigator.share({files:[file],title:name})}catch(e){if(e.name!=="AbortError")dl()}}else dl()};
+  const s2=m.querySelector("#sv2");if(s2)s2.onclick=dl;
+  m.querySelector("#sv3").onclick=()=>{m.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+}
+async function sheetCanvas(groups,label){
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+  const box=document.createElement("div");box.className="snap";box.innerHTML=sheetHTML(groups,label,false);
+  document.body.appendChild(box);
+  try{return await html2canvas(box,{scale:2,backgroundColor:"#ffffff",logging:false,windowWidth:1200})}
+  finally{box.remove()}
+}
+async function pdfBlob(cv){
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  const PW=297,PH=210,M=8,w=PW-2*M,pxPerMm=cv.width/w,sliceH=Math.floor((PH-2*M)*pxPerMm);
+  for(let y=0,p=0;y<cv.height;y+=sliceH,p++){
+    const h=Math.min(sliceH,cv.height-y),c=document.createElement("canvas");c.width=cv.width;c.height=h;
+    c.getContext("2d").drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+    if(p)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",M,M,w,h/pxPerMm);
+  }
+  return pdf.output("blob");
+}
+
 
 /* ================= التوجيه ================= */
 function rerender(){if(location.hash==="#firas")dash();else if(location.hash==="#search"){const res=$("#res");if(res)res.innerHTML=resultsHTML()}}
@@ -692,6 +804,10 @@ store.on(ids=>{
   else if(!location.hash&&staffOK()&&!app.querySelector(".prog")&&!app.querySelector(".ok"))staffHome();
 });
 window.addEventListener("hashchange",route);
+// منع التكبير بالإصبعين والضغط المزدوج (iOS يتجاهل user-scalable)
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+let __lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-__lt<300&&!e.target.closest("input,select,textarea"))e.preventDefault();__lt=n},{passive:false});
 store.init();route();
 </script>
 </body>
