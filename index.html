@@ -88,13 +88,8 @@ table.sh tr.new td{animation:flash 2.5s}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
 .grid .inp{font-size:16px;padding:10px}
 .zt{text-align:center;font-size:13px;color:var(--mut);margin:-8px 0 10px;direction:ltr}
-.sv{position:fixed;inset:0;background:#e9ecf1;z-index:25;display:flex;flex-direction:column}
-.sv .tb{background:#fff;display:flex;gap:8px;align-items:center;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08);flex-wrap:wrap}
-.sv .tb button,.sv .tb select{border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700;background:#eef1f7;color:var(--ink);font-family:inherit}
-.sv .tb .pri{background:var(--blue);color:#fff}
-.sv .tb .x{margin-right:auto;background:#fde2e4;color:var(--rt)}
-.sv .pg{flex:1;overflow:auto;padding:24px 12px;display:flex;justify-content:center;align-items:flex-start}
-.xs{background:#fff;border-collapse:collapse;font-family:Calibri,Carlito,Arial,sans-serif;direction:ltr;box-shadow:0 6px 30px rgba(20,40,90,.15);border:2px solid #1f3f8f}
+.pg{overflow:auto;padding:6px 0 18px;display:flex;justify-content:center}
+.xs{background:#fff;border-collapse:collapse;font-family:Calibri,Carlito,Arial,sans-serif;direction:ltr;box-shadow:0 6px 30px rgba(20,40,90,.12);border:2px solid #1f3f8f;margin:0 auto}
 .xs td{border:1px solid #b4bfd6;text-align:center;font-size:15px;padding:0 8px;height:30px;white-space:nowrap}
 .xs .ti td{background:#1f3f8f;color:#fff;font-size:22px;font-weight:700;height:46px;letter-spacing:.5px}
 .xs .su td{background:#dce6f7;color:#1f3f8f;font-size:12px;font-style:italic;height:24px}
@@ -103,9 +98,54 @@ table.sh tr.new td{animation:flash 2.5s}
 .xs .sm td{background:#e8eef9;color:#1f3f8f;font-weight:700;font-size:12px;height:26px}
 .xs .gap td{border:0;height:10px;background:#fff}
 .xs tr.z td{background:#f4f7fc}
+.xs tr.ck{cursor:pointer}.xs tr.ck:hover td{background:#e3ecff}
+.xs tr.new td{animation:flash 2.5s}
 .xs td.n{color:#6b7590;font-weight:700;font-size:13px}.xs td.f{font-weight:700}
 .xs td.g{background:#c6efce!important;color:#006100;font-weight:700}.xs td.y{background:#ffe699!important;color:#7a5c00;font-weight:700}.xs td.r{background:#ffc7ce!important;color:#9c0006;font-weight:700}
-@media print{body>*:not(.sv){display:none!important}.sv{position:static;background:#fff}.sv .tb{display:none}.sv .pg{padding:0;overflow:visible}.xs{box-shadow:none}
+.hint{text-align:center;color:var(--mut);font-size:12px;margin-top:4px}
+.top .menu{font-size:15px;font-weight:700;padding:8px 14px}
+.drawer{position:fixed;inset:0;z-index:40}
+.drawer .dbg{position:absolute;inset:0;background:rgba(10,20,45,.45);opacity:0;transition:.2s}
+.drawer .dp{position:absolute;top:0;bottom:0;right:0;width:300px;max-width:85vw;background:#fff;padding:16px;transform:translateX(100%);transition:.22s;display:flex;flex-direction:column;gap:8px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.drawer.on .dbg{opacity:1}.drawer.on .dp{transform:none}
+.dp .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:17px}
+.dp .dh button{border:0;background:#eef1f7;border-radius:10px;width:36px;height:36px;font-size:16px}
+.dp>button{border:0;background:#f3f6fb;border-radius:14px;padding:14px;text-align:right;font-size:15px;font-weight:700;color:var(--ink);display:block}
+.dp>button span{display:inline-block;width:28px}
+.dp>button small{display:block;font-size:11px;color:var(--mut);font-weight:400;margin-right:28px}
+.dp>button.out{margin-top:auto;color:var(--rt);background:#fdecee}
+.flt .fh{display:flex;justify-content:space-between;align-items:center}
+.rst{border:0;background:#fdecee;color:var(--rt);border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.quick button:active{background:#e8efff}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.fg label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.fg input,.fg select{border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:15px;font-weight:600;color:var(--ink);background:#fff;direction:ltr;text-align:center;font-family:inherit}
+.fl2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.fl2>span{font-size:12px;color:var(--mut);min-width:48px}
+.regs,.seg{display:flex;gap:6px;flex-wrap:wrap}
+.regs button,.seg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--ink)}
+.regs button{direction:ltr}
+.regs button.on,.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sent{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:15px;box-shadow:0 2px 10px rgba(20,40,90,.06)}
+.cg{color:var(--gt);font-weight:700}.cr{color:var(--rt);font-weight:700}
+.kpi em{display:block;font-style:normal;font-size:12px;color:var(--mut);direction:ltr;text-align:right}
+.kpis{grid-template-columns:repeat(4,1fr)}@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi.g b{color:var(--gt)}.kpi.r b{color:var(--rt)}
+.brks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:6px}
+.brk h3{font-size:14px;margin-bottom:8px}
+.brk table{width:100%;border-collapse:collapse}
+.brk td{padding:5px 3px;font-size:13px}
+.brk tr.ck{cursor:pointer}.brk tr.ck:hover{background:#f3f6fb}
+.brk .k{direction:ltr;text-align:right;font-weight:700;white-space:nowrap}
+.brk .b{width:55%}.brk .b i{display:block;height:12px;background:var(--r);border-radius:6px;overflow:hidden}
+.brk .b u{display:block;height:100%;background:#5cb85c}
+.brk .v{font-weight:800;text-align:center}.brk .p{color:var(--mut);font-size:12px}
+.brk .lg{display:flex;gap:12px;font-size:11px;color:var(--mut);margin-top:6px}
+.brk .lg u,.brk .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#5cb85c;vertical-align:middle}.brk .lg i{background:var(--r)}
+.delb{margin-top:10px;width:100%;border:0;background:#fdecee;color:var(--rt);border-radius:12px;padding:11px;font-weight:700;font-size:14px}
+@media print{.noprint,.drawer,.hint{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.xs{box-shadow:none}.kpis,.sent{break-inside:avoid}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:8mm}}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
@@ -319,117 +359,201 @@ function staffHome(){
 }
 
 /* ================= داشبورد فراس ================= */
-let selMonth=null, newIds=new Set();
+let selMonth="__all", newIds=new Set();
 function topBar(title,mode){
-  return (DEMO?`<div class="demo">وضع تجريبي — البيانات محفوظة على هذا الجهاز فقط. أضف إعدادات Firebase للتشغيل الحقيقي.</div>`:"")+
-  `<div class="top"><div><h1>${title}</h1><small>Libyan Express · الليبية السريعة</small></div>
-  ${mode==="staff"?`<button class="lnk" onclick="location.hash='firas'">الداشبورد</button>`:`<button class="lnk" onclick="location.hash=''">فورم التسجيل</button>`}</div>`;
+  const right=mode==="staff"?`<button class="lnk" onclick="location.hash='firas'">الداشبورد</button>`
+    :mode==="gate"?`<button class="lnk" onclick="location.hash=''">فورم التسجيل</button>`
+    :`<button class="lnk menu" onclick="openMenu()" aria-label="القائمة">☰ القائمة</button>`;
+  return (DEMO?`<div class="demo noprint">وضع تجريبي — البيانات محفوظة على هذا الجهاز فقط.</div>`:"")+
+  `<div class="top noprint"><div><h1>${title}</h1><small>Libyan Express · الليبية السريعة</small></div>${right}</div>`;
 }
-function dashGate(){
-  if(ss.get("fpin")===DASHBOARD_PIN)return dash();
-  app.innerHTML=topBar("داشبورد فراس","dash")+`<div class="pin card"><div class="q">أدخل رقم الدخول</div>
+function authed(){return ss.get("fpin")===DASHBOARD_PIN}
+function dashGate(next){
+  if(authed())return next();
+  app.innerHTML=topBar("داشبورد فراس","gate")+`<div class="pin card"><div class="q">أدخل رقم الدخول</div>
   <input class="inp" id="p" type="password" inputmode="numeric" maxlength="8"><div class="err" id="err"></div>
-  <button class="big" style="margin-top:10px" onclick="chkPin()">دخول</button></div>`;
-  $("#p").focus();$("#p").addEventListener("keydown",e=>{if(e.key==="Enter")chkPin()});
+  <button class="big" style="margin-top:10px" id="pb">دخول</button></div>`;
+  const go=()=>{if($("#p").value===DASHBOARD_PIN){ss.set("fpin",DASHBOARD_PIN);next()}else $("#err").textContent="رقم غير صحيح"};
+  $("#p").focus();$("#p").addEventListener("keydown",e=>{if(e.key==="Enter")go()});$("#pb").onclick=go;
 }
-function chkPin(){if($("#p").value===DASHBOARD_PIN){ss.set("fpin",DASHBOARD_PIN);dash()}else $("#err").textContent="رقم غير صحيح"}
 // كل الشهور من أول رحلة لين الشهر الحالي، متسلسلة (DEC 2026 ← JAN 2027 ← ...) حتى لو شهر ما فيه رحلات
 function sheetMonths(){const l=monthsAvail().slice().reverse();let [y,m]=l[0].split("-").map(Number);const end=l[l.length-1],out=[];
   while(true){const k=y+"-"+pad(m);out.push(k);if(k>=end)break;m++;if(m>12){m=1;y++}}return out}
 function monthsAvail(){const s=new Set(store.list.map(x=>x.date.slice(0,7)));s.add(today().slice(0,7));return[...s].sort().reverse()}
+const mLabel=m=>MONTHS[m.split("-")[1]-1]+" "+m.split("-")[0];
+const paxN=x=>{const q=String(x.pax??"").match(/^(\d+)(?:\+(\d+))?/);return q?(+q[1])+(+(q[2]||0)):0};
+const bagN=x=>{const q=String(x.bags??"").match(/^\d+$/);return q?+q[0]:0};
+// تجميع الرحلات حسب الشهر
+function groupsFor(list,months){const ms=months||[...new Set(list.map(x=>x.date.slice(0,7)))].sort();
+  return ms.map(m=>({m,rows:sorted(list.filter(x=>x.date.startsWith(m)))}))}
+function dashGroups(){return selMonth==="__all"?groupsFor(store.list,sheetMonths()):groupsFor(store.list,[selMonth])}
+
 function dash(){
-  const ms=monthsAvail(); if(!selMonth||!ms.includes(selMonth))selMonth=ms[0];
-  const rows=sorted(store.list.filter(x=>x.date.startsWith(selMonth)));
-  const dl=rows.filter(x=>x.delay>0),onT=rows.length?Math.round((rows.length-dl.length)/rows.length*100):0;
-  const avg=dl.length?Math.round(dl.reduce((a,x)=>a+x.delay,0)/dl.length):0;
-  const pax=rows.reduce((a,x)=>{const m=String(x.pax).match(/^(\d+)(?:\+(\d+))?/);return a+(m?(+m[1])+(+(m[2]||0)):0)},0);
-  const [y,mo]=selMonth.split("-");
-  app.innerHTML=topBar("داشبورد فراس — سجل الرحلات","dash")+`<div class="wrap wide">
-  <div class="bar"><select id="ms">${ms.map(m=>{const[a,b]=m.split("-");return`<option value="${m}" ${m===selMonth?"selected":""}>${MONTHS[b-1]} ${a}</option>`}).join("")}</select>
-   <span class="sp"></span><span class="upd">آخر تحديث ${nowZ()}</span>
-   <button class="pri" onclick="viewSheet(false)">👁 عرض الشيت</button><button onclick="exportX(true)">⬇ Excel هذا الشهر</button><button onclick="exportX(false)">⬇ Excel كل الشهور</button></div>
-  <div class="kpis">
-   <div class="kpi"><span>عدد الرحلات</span><b>${rows.length}</b></div>
-   <div class="kpi"><span>في الوقت (B.T)</span><b style="color:var(--gt)">${onT}%</b></div>
-   <div class="kpi"><span>رحلات متأخرة</span><b style="color:var(--rt)">${dl.length}</b></div>
-   <div class="kpi"><span>متوسط التأخير</span><b>${delayText(avg||0)==="B.T"?"—":delayText(avg)}</b></div>
-   <div class="kpi"><span>إجمالي الركاب</span><b>${pax}</b></div></div>
-  <div class="tblw"><table class="sh"><thead><tr><th>#</th><th>DATE</th><th>REG</th><th>ROUTE</th><th>FLT NO</th><th>STD (Z)</th><th>ATD (Z)</th><th>DELAY</th><th>DL CODE</th><th>${H10}</th><th>${H11}</th><th></th></tr></thead>
-  <tbody><tr class="mon"><td colspan="12">${MONTHS[mo-1]} ${y}</td></tr>
-  ${rows.length?rows.map((x,i)=>`<tr class="${newIds.has(x.id)?"new":""}"><td class="n">${i+1}</td><td>${fmtDate(x.date)}</td><td>${esc(x.reg)}</td><td>${esc(x.route)}</td><td>${esc(x.flt)}</td>
-   <td>${esc(x.std)}</td><td>${esc(x.atd)}</td><td class="${delayCls(x.delay)}">${delayText(x.delay)}</td><td>${esc(x.dl)}</td><td>${esc(x.pax)}</td><td>${esc(x.bags)}</td>
-   <td class="act"><button onclick="edit('${x.id}')">✎</button><button class="del" onclick="del('${x.id}')">🗑</button></td></tr>`).join("")
-   :`<tr><td colspan="12" style="color:#888;padding:24px">لا توجد رحلات في هذا الشهر</td></tr>`}
-  </tbody></table></div></div>`;
+  const ms=monthsAvail();if(selMonth!=="__all"&&!ms.includes(selMonth))selMonth="__all";
+  const g=dashGroups();
+  app.innerHTML=topBar("سجل الرحلات — داشبورد فراس","dash")+`<div class="wrap wide">
+   <div class="bar noprint"><select id="ms"><option value="__all">كل الشهور</option>${ms.map(m=>`<option value="${m}" ${m===selMonth?"selected":""}>${mLabel(m)}</option>`).join("")}</select>
+    <span class="sp"></span><span class="upd">● مباشر · آخر تحديث ${nowZ()}</span></div>
+   <div class="pg">${sheetHTML(g,selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),true)}</div>
+   <div class="hint noprint">اضغط على أي رحلة لتعديلها أو حذفها</div></div>`;
+  $("#ms").value=selMonth;
   $("#ms").onchange=e=>{selMonth=e.target.value;dash()};
+  if(selMonth==="__all"){const last=app.querySelectorAll(".xs tr.mb");if(last.length>1)setTimeout(()=>last[last.length-1].scrollIntoView({block:"start"}),0)}
   newIds.clear();
 }
-async function del(id){const x=store.list.find(f=>f.id===id);if(!confirm(`حذف الرحلة ${x.flt} بتاريخ ${fmtDate(x.date)}؟`))return;await store.remove(id);toast("تم الحذف")}
+
+/* ---------- القائمة ---------- */
+function openMenu(){
+  closeMenu();const d=document.createElement("div");d.className="drawer";
+  const onSearch=location.hash==="#search";
+  d.innerHTML=`<div class="dbg" onclick="closeMenu()"></div><div class="dp">
+   <div class="dh"><b>القائمة</b><button onclick="closeMenu()">✕</button></div>
+   ${onSearch?`<button onclick="go('firas')"><span>📋</span>الشيت (الرئيسية)</button>`:`<button onclick="go('search')"><span>🔍</span>البحث والفلترة<small>إحصائيات حسب الطائرة، الوجهة، الموعد...</small></button>`}
+   <button onclick="closeMenu();onSearch?exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search'):exportGroups(dashGroups(),selMonth==='__all'?'ALL MONTHS':mLabel(selMonth),'Flights_'+(selMonth==='__all'?'All':selMonth))"><span>⬇</span>حفظ Excel<small>${onSearch?"نتائج البحث":"الشيت المعروض"}</small></button>
+   <button onclick="closeMenu();setTimeout(()=>print(),200)"><span>🖨</span>طباعة / PDF</button>
+   <button onclick="go('')"><span>📝</span>فورم تسجيل رحلة</button>
+   <button onclick="ss.set('fpin','');go('')" class="out"><span>🚪</span>خروج</button></div>`;
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
+}
+function closeMenu(){const d=$(".drawer");if(d)d.remove()}
+function go(h){closeMenu();location.hash=h}
+
+/* ---------- تعديل / حذف ---------- */
+async function del(id){const x=store.list.find(f=>f.id===id);if(!confirm(`حذف الرحلة ${x.flt} بتاريخ ${fmtDate(x.date)}؟`))return;await store.remove(id);document.querySelector(".modal")?.remove();toast("تم الحذف");rerender()}
 function edit(id){
-  const x=store.list.find(f=>f.id===id);
+  const x=store.list.find(f=>f.id===id);if(!x)return;
   const fld=(k,l,t="text")=>`<div><span class="lbl">${l}</span><input class="inp" id="e_${k}" type="${t}" value="${esc(x[k]??"")}"></div>`;
   const m=document.createElement("div");m.className="modal";
-  m.innerHTML=`<div class="card"><h2>تعديل الرحلة</h2><div class="grid">
+  m.innerHTML=`<div class="card"><h2>تعديل الرحلة ${esc(x.flt)} · ${fmtDate(x.date)}</h2><div class="grid">
    ${fld("date","التاريخ","date")}${fld("reg","REG")}${fld("route","ROUTE")}${fld("flt","FLT NO")}${fld("std","STD (Z)")}${fld("atd","ATD (Z)")}
    ${fld("dl","DL CODE")}${fld("pax",H10)}${fld("bags",H11)}</div>
-   <div class="nav"><button class="nx" id="es">حفظ</button><button class="bk" id="ec">إلغاء</button></div></div>`;
+   <div class="nav"><button class="nx" id="es">حفظ</button><button class="bk" id="ec">إلغاء</button></div>
+   <button class="delb" onclick="del('${x.id}')">🗑 حذف الرحلة</button></div>`;
   document.body.appendChild(m);
   m.querySelector("#ec").onclick=()=>m.remove();
   m.querySelector("#es").onclick=async()=>{
     const u={};["date","reg","route","flt","std","atd","dl","pax","bags"].forEach(k=>{let v=m.querySelector("#e_"+k).value.trim();u[k]=k==="date"?v:(k==="std"||k==="atd")?normT(v):v.toUpperCase()});
     if(!okT(u.std)||!okT(u.atd)){toast("الوقت لازم يكون 24 ساعة مثل 07:00");return}
     u.delay=delayMin(u.std,u.atd); if(u.delay<=0&&!u.dl)u.dl="NIL";
-    await store.update(id,u);m.remove();toast("تم الحفظ");
+    await store.update(id,u);m.remove();toast("تم الحفظ");rerender();
   };
 }
 
-
-/* ================= عرض الشيت بدون حفظ ================= */
-function sheetHTML(onlyMonth){
-  const months=onlyMonth?[selMonth]:sheetMonths();
-  const all=months.flatMap(m=>store.list.filter(x=>x.date.startsWith(m)));
-  const lbl=onlyMonth?MONTHS[selMonth.split("-")[1]-1]+" "+selMonth.split("-")[0]:"ALL MONTHS";
+/* ================= شكل الشيت (نفس الـ Excel) ================= */
+function sheetHTML(groups,label,clickable){
+  const total=groups.reduce((a,g)=>a+g.rows.length,0);
   let h=`<table class="xs"><colgroup>${[46,110,86,100,92,82,82,82,86,100,86].map(w=>`<col style="width:${w}px">`).join("")}</colgroup>
   <tr class="ti"><td colspan="11">LIBYAN EXPRESS &nbsp;·&nbsp; FLIGHT OPERATIONS DATA SHEET</td></tr>
-  <tr class="su"><td colspan="11">${lbl} &nbsp;·&nbsp; ${all.length} FLIGHTS &nbsp;·&nbsp; ${fmtDate(today())} ${nowZ()} &nbsp;·&nbsp; All times UTC (Z)</td></tr>
+  <tr class="su"><td colspan="11">${esc(label)} &nbsp;·&nbsp; ${total} FLIGHTS &nbsp;·&nbsp; ${fmtDate(today())} ${nowZ()} &nbsp;·&nbsp; All times UTC (Z)</td></tr>
   <tr class="hd"><td>#</td><td>DATE</td><td>REG</td><td>ROUTE</td><td>FLT NO</td><td>STD (Z)</td><td>ATD (Z)</td><td>DELAY</td><td>DL CODE</td><td>${esc(H10)}</td><td>${esc(H11)}</td></tr>`;
-  for(const m of months){
-    const rows=sorted(store.list.filter(x=>x.date.startsWith(m)));
+  for(const {m,rows} of groups){
     h+=`<tr class="mb"><td colspan="11">${MONTHS[m.split("-")[1]-1]} &nbsp;${m.split("-")[0]}</td></tr>`;
-    h+=rows.map((x,i)=>`<tr class="${i%2?"z":""}"><td class="n">${i+1}</td><td>${fmtDate(x.date)}</td><td>${esc(x.reg)}</td><td>${esc(x.route)}</td><td class="f">${esc(x.flt)}</td>
+    h+=rows.map((x,i)=>`<tr class="${i%2?"z":""} ${newIds.has(x.id)?"new":""} ${clickable?"ck":""}" ${clickable?`onclick="edit('${x.id}')"`:""}><td class="n">${i+1}</td><td>${fmtDate(x.date)}</td><td>${esc(x.reg)}</td><td>${esc(x.route)}</td><td class="f">${esc(x.flt)}</td>
       <td>${esc(x.std)}</td><td>${esc(x.atd)}</td><td class="${delayCls(x.delay)}">${delayText(x.delay)}</td><td>${esc(x.dl||"")}</td><td>${esc(x.pax??"")}</td><td>${esc(x.bags??"")}</td></tr>`).join("");
     if(!rows.length)h+=Array(5).fill(`<tr>${"<td></td>".repeat(11)}</tr>`).join("");
     const dl=rows.filter(x=>x.delay>0),on=rows.length?Math.round((rows.length-dl.length)/rows.length*100):0;
-    const px=rows.reduce((a,x)=>{const q=String(x.pax).match(/^(\d+)(?:\+(\d+))?/);return a+(q?(+q[1])+(+(q[2]||0)):0)},0);
-    h+=`<tr class="sm"><td colspan="11">Flights ${rows.length} &nbsp;·&nbsp; On-time ${on}% &nbsp;·&nbsp; Delayed ${dl.length} &nbsp;·&nbsp; PAX ${px}</td></tr><tr class="gap"><td colspan="11"></td></tr>`;
+    h+=`<tr class="sm"><td colspan="11">Flights ${rows.length} &nbsp;·&nbsp; On-time ${on}% &nbsp;·&nbsp; Delayed ${dl.length} &nbsp;·&nbsp; PAX ${rows.reduce((a,x)=>a+paxN(x),0)}</td></tr><tr class="gap"><td colspan="11"></td></tr>`;
   }
   return h+`</table>`;
 }
-let svOnly=true;
-function viewSheet(only){
-  svOnly=only;let v=$(".sv");
-  if(!v){v=document.createElement("div");v.className="sv";document.body.appendChild(v)}
-  const ms=monthsAvail();
-  v.innerHTML=`<div class="tb">
-   <select id="svm"><option value="__all" ${!svOnly?"selected":""}>كل الشهور (متسلسلة)</option>${ms.map(m=>{const[a,b]=m.split("-");return`<option value="${m}" ${svOnly&&m===selMonth?"selected":""}>${MONTHS[b-1]} ${a}</option>`}).join("")}</select>
-   <button onclick="window.print()">🖨 طباعة / PDF</button>
-   <button class="pri" onclick="exportX(svOnly)">⬇ حفظ Excel</button>
-   <button class="x" onclick="closeSheet()">✕ إغلاق</button></div>
-   <div class="pg">${sheetHTML(svOnly)}</div>`;
-  if(!svOnly){const pg=v.querySelector(".pg");pg.scrollTop=pg.scrollHeight}   // ينزل لآخر شهر
-  $("#svm").onchange=e=>{if(e.target.value==="__all")viewSheet(false);else{selMonth=e.target.value;viewSheet(true)}};
+
+/* ================= البحث والفلترة ================= */
+let FL={from:"",to:"",regs:[],dep:"",arr:"",flt:"",status:"all",dl:"",type:"all"};
+const uniq=f=>[...new Set(store.list.map(f).filter(Boolean))].sort();
+const depOf=x=>String(x.route||"").split("-")[0], arrOf=x=>String(x.route||"").split("-").slice(1).join("-");
+function filtered(){
+  return sorted(store.list.filter(x=>{
+    if(FL.from&&x.date<FL.from)return false; if(FL.to&&x.date>FL.to)return false;
+    if(FL.regs.length&&!FL.regs.includes(x.reg))return false;
+    if(FL.dep&&depOf(x)!==FL.dep)return false; if(FL.arr&&arrOf(x)!==FL.arr)return false;
+    if(FL.flt&&!String(x.flt).includes(FL.flt.toUpperCase()))return false;
+    if(FL.status==="ontime"&&!(x.delay<=0))return false;
+    if(FL.status==="late"&&!(x.delay>0))return false;
+    if(FL.status==="late30"&&!(x.delay>DELAY_RED_AFTER))return false;
+    if(FL.dl&&x.dl!==FL.dl)return false;
+    if(FL.type!=="all"&&(x.type||"PAX")!==FL.type)return false;
+    return true;
+  }));
 }
-function closeSheet(){const v=$(".sv");if(v)v.remove();dash()}
+function period(p){
+  const t=today(),d=new Date(t+"T00:00:00Z"),iso=x=>x.toISOString().slice(0,10);
+  if(p==="today"){FL.from=FL.to=t}
+  else if(p==="week"){const s=new Date(d);s.setUTCDate(d.getUTCDate()-6);FL.from=iso(s);FL.to=t}
+  else if(p==="month"){FL.from=t.slice(0,8)+"01";FL.to=t}
+  else if(p==="last"){const s=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1)),e=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),0));FL.from=iso(s);FL.to=iso(e)}
+  else {FL.from=FL.to=""}
+  searchPage();
+}
+function setF(k,v){FL[k]=v;searchPage()}
+function toggleReg(r){FL.regs=FL.regs.includes(r)?FL.regs.filter(x=>x!==r):[...FL.regs,r];searchPage()}
+function resetF(){FL={from:"",to:"",regs:[],dep:"",arr:"",flt:"",status:"all",dl:"",type:"all"};searchPage()}
+function searchPage(){
+  const opt=(arr,v)=>`<option value="">الكل</option>`+arr.map(a=>`<option ${a===v?"selected":""}>${esc(a)}</option>`).join("");
+  const seg=(k,items)=>`<div class="seg">${items.map(([v,l])=>`<button class="${FL[k]===v?"on":""}" onclick="setF('${k}','${v}')">${l}</button>`).join("")}</div>`;
+  const keepFocus=document.activeElement&&document.activeElement.id==="f_flt";
+  app.innerHTML=topBar("البحث والفلترة","dash")+`<div class="wrap wide">
+  <div class="card flt noprint">
+   <div class="fh"><h2>🔍 الفلاتر</h2><button class="rst" onclick="resetF()">مسح الكل ↺</button></div>
+   <div class="quick">${[["today","اليوم"],["week","آخر 7 أيام"],["month","هذا الشهر"],["last","الشهر الماضي"],["all","كل الفترات"]].map(([p,l])=>`<button onclick="period('${p}')">${l}</button>`).join("")}</div>
+   <div class="fg">
+    <label>من تاريخ<input type="date" value="${FL.from}" onchange="setF('from',this.value)"></label>
+    <label>إلى تاريخ<input type="date" value="${FL.to}" onchange="setF('to',this.value)"></label>
+    <label>المغادرة (من)<select onchange="setF('dep',this.value)">${opt(uniq(depOf),FL.dep)}</select></label>
+    <label>الوصول (إلى)<select onchange="setF('arr',this.value)">${opt(uniq(arrOf),FL.arr)}</select></label>
+    <label>رقم الرحلة<input id="f_flt" placeholder="مثل LXX600" value="${esc(FL.flt)}" oninput="FL.flt=this.value;searchPage()"></label>
+    <label>كود التأخير<select onchange="setF('dl',this.value)">${opt(uniq(x=>x.dl).filter(c=>c!=="NIL"),FL.dl)}</select></label>
+   </div>
+   <div class="fl2"><span>الطائرة</span><div class="regs">${uniq(x=>x.reg).map(r=>`<button class="${FL.regs.includes(r)?"on":""}" onclick="toggleReg('${esc(r)}')">${esc(r)}</button>`).join("")}</div></div>
+   <div class="fl2"><span>الموعد</span>${seg("status",[["all","الكل"],["ontime","في الموعد B.T"],["late","متأخرة"],["late30",`تأخير +${DELAY_RED_AFTER} د`]])}</div>
+   <div class="fl2"><span>النوع</span>${seg("type",[["all","الكل"],["PAX","ركاب"],["CARGO","شحن"],["FERRY","فيري"]])}</div>
+  </div>
+  <div id="res">${resultsHTML()}</div></div>`;
+  if(keepFocus){const i=$("#f_flt");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+function resultsHTML(){
+  const r=filtered(),n=r.length,on=r.filter(x=>x.delay<=0).length,late=r.filter(x=>x.delay>0),l30=late.filter(x=>x.delay>DELAY_RED_AFTER).length;
+  const avg=late.length?Math.round(late.reduce((a,x)=>a+x.delay,0)/late.length):0;
+  const worst=late.slice().sort((a,b)=>b.delay-a.delay)[0];
+  const pct=v=>n?Math.round(v/n*100):0;
+  // جملة ملخص
+  const parts=[];if(FL.regs.length)parts.push(FL.regs.join(" + "));if(FL.dep||FL.arr)parts.push((FL.dep||"أي محطة")+" → "+(FL.arr||"أي محطة"));
+  if(FL.from||FL.to)parts.push((FL.from?fmtDate(FL.from):"البداية")+" — "+(FL.to?fmtDate(FL.to):"اليوم"));if(FL.flt)parts.push(FL.flt.toUpperCase());if(FL.dl)parts.push(FL.dl);
+  const sent=`<div class="sent">${parts.length?`<bdi dir="ltr"><b>${esc(parts.join("  ·  "))}</b></bdi> ← `:"<b>كل الرحلات</b> ← "}<b>${n}</b> رحلة — <span class="cg">${on} في الموعد</span> و <span class="cr">${late.length} متأخرة</span>${n?` (نسبة الالتزام ${pct(on)}%)`:""}</div>`;
+  const kpi=(l,v,s,c="")=>`<div class="kpi ${c}"><span>${l}</span><b>${v}</b>${s?`<em>${s}</em>`:""}</div>`;
+  const brk=(title,f,key)=>{
+    const m={};r.forEach(x=>{const k=f(x)||"—";(m[k]=m[k]||{n:0,on:0}).n++;if(x.delay<=0)m[k].on++});
+    const rows=Object.entries(m).sort((a,b)=>b[1].n-a[1].n);if(!rows.length)return"";
+    const mx=rows[0][1].n;
+    return `<div class="card brk"><h3>${title}</h3><table>${rows.map(([k,v])=>`<tr ${key?`onclick="${key}('${esc(k)}')" class="ck"`:""}><td class="k">${esc(k)}</td>
+      <td class="b"><i style="width:${v.n/mx*100}%"><u style="width:${v.on/v.n*100}%"></u></i></td><td class="v">${v.n}</td><td class="p">${Math.round(v.on/v.n*100)}%</td></tr>`).join("")}</table>
+      <div class="lg"><span><u></u> في الموعد</span><span><i></i> متأخرة</span></div></div>`;
+  };
+  return sent+`<div class="kpis">
+    ${kpi("عدد الرحلات",n)}
+    ${kpi("في الموعد B.T",on,pct(on)+"%","g")}
+    ${kpi("متأخرة",late.length,pct(late.length)+"%","r")}
+    ${kpi(`تأخير أكثر من ${DELAY_RED_AFTER} د`,l30,"","r")}
+    ${kpi("متوسط التأخير",late.length?delayText(avg):"—")}
+    ${kpi("أطول تأخير",worst?delayText(worst.delay):"—",worst?`${esc(worst.flt)} · ${fmtDate(worst.date)}`:"")}
+    ${kpi("مجموع الركاب",r.reduce((a,x)=>a+paxN(x),0))}
+    ${kpi("مجموع الحقائب",r.reduce((a,x)=>a+bagN(x),0))}</div>
+   <div class="brks noprint">${brk("حسب الطائرة",x=>x.reg,"pickReg")}${brk("حسب المسار",x=>x.route,"pickRoute")}${brk("حسب كود التأخير",x=>x.delay>0?(x.dl||"بدون كود"):"",null).replace("<h3>حسب كود التأخير</h3>","<h3>أسباب التأخير</h3>")}</div>
+   <div class="bar noprint"><h2 style="margin:0">النتائج (${n})</h2><span class="sp"></span>
+    <button class="pri" onclick="exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search')">⬇ Excel النتائج</button><button onclick="print()">🖨 طباعة</button></div>
+   <div class="pg">${n?sheetHTML(groupsFor(r),"SEARCH RESULTS",true):`<div class="empty card">لا توجد رحلات تطابق الفلاتر</div>`}</div>`;
+}
+function pickReg(r){FL.regs=[r];searchPage();scrollTo({top:0,behavior:"smooth"})}
+function pickRoute(rt){const[a,...b]=rt.split("-");FL.dep=a;FL.arr=b.join("-");searchPage();scrollTo({top:0,behavior:"smooth"})}
 
 /* ================= تصدير Excel بنفس شكل الشيت ================= */
 const EXCEL_LEFT_MARGIN = 55;   // عرض العمود الفارغ على اليسار — يخلي الجدول في وسط الشاشة (كبّره أو صغّره حسب شاشتك)
-async function exportX(onlyMonth){
+async function exportGroups(groups,label,fname){
   if(typeof ExcelJS==="undefined"){toast("مكتبة Excel لم تتحمل — تأكد من الإنترنت");return}
   const wb=new ExcelJS.Workbook();wb.creator="Libyan Express";
   const ws=wb.addWorksheet("Flights",{views:[{state:"frozen",xSplit:0,ySplit:5,showGridLines:false,zoomScale:100}],
     pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,
       margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2},printTitlesRow:"5:5"}});
-  const W=[6,14,11,13,12,11,11,11,11,13,11], C0=2, CN=C0+W.length-1;   // الجدول من B إلى L
+  const W=[6,14,11,13,12,11,11,11,11,13,11], C0=2, CN=C0+W.length-1;
   ws.getColumn(1).width=EXCEL_LEFT_MARGIN;
   W.forEach((w,i)=>ws.getColumn(C0+i).width=w);
   const fill=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}});
@@ -440,19 +564,16 @@ async function exportX(onlyMonth){
   const box=(r,top,bot)=>cellsOf(r).forEach((c,i)=>c.border={top:top?OUT:IN,bottom:bot?OUT:IN,left:i===0?OUT:IN,right:i===W.length-1?OUT:IN});
   const merged=(rn,val,font,bg,h)=>{const r=ws.getRow(rn);ws.mergeCells(rn,C0,rn,CN);const c=r.getCell(C0);c.value=val;c.font=font;
     if(bg)c.fill=fill(bg);c.alignment={horizontal:"center",vertical:"middle"};r.height=h;return r};
-  // العنوان
   ws.getRow(1).height=14;
   const t=merged(2,"LIBYAN EXPRESS  ·  FLIGHT OPERATIONS DATA SHEET",{name:"Calibri",size:20,bold:true,color:{argb:"FFFFFFFF"}},"FF1F3F8F",40);box(t,true,false);
-  const months=onlyMonth?[selMonth]:sheetMonths();
-  const all=months.flatMap(m=>store.list.filter(x=>x.date.startsWith(m)));
-  const sub=merged(3,`${onlyMonth?MONTHS[selMonth.split("-")[1]-1]+" "+selMonth.split("-")[0]:"ALL MONTHS"}   ·   ${all.length} FLIGHTS   ·   Exported ${fmtDate(today())} ${nowZ()}   ·   All times UTC (Z)`,
+  const total=groups.reduce((a,g)=>a+g.rows.length,0);
+  const sub=merged(3,`${label}   ·   ${total} FLIGHTS   ·   Exported ${fmtDate(today())} ${nowZ()}   ·   All times UTC (Z)`,
     {name:"Calibri",size:11,italic:true,color:{argb:"FF1F3F8F"}},"FFDCE6F7",22);box(sub,false,false);
   ws.getRow(4).height=6;
   const hdr=ws.getRow(5);hdr.values=[null,"#","DATE","REG","ROUTE","FLT NO","STD (Z)","ATD (Z)","DELAY","DL CODE",H10,H11];hdr.height=30;
   cellsOf(hdr).forEach(c=>{c.font={name:"Calibri",size:12,bold:true,color:{argb:"FFFFFFFF"}};c.fill=fill("FF2F55A4");c.alignment={horizontal:"center",vertical:"middle"}});box(hdr,true,true);
   let rn=6;
-  for(const m of months){
-    const rows=sorted(store.list.filter(x=>x.date.startsWith(m)));
+  for(const {m,rows} of groups){
     const mb=merged(rn++,MONTHS[m.split("-")[1]-1]+"  "+m.split("-")[0],{name:"Calibri",size:18,bold:true,color:{argb:"FFFFFFFF"}},"FF1F3F8F",32);box(mb,true,true);
     rows.forEach((x,i)=>{
       const r=ws.getRow(rn++);r.values=[null,i+1,fmtDate(x.date),x.reg,x.route,x.flt,x.std,x.atd,delayText(x.delay),x.dl||"",x.pax??"",x.bags??""];r.height=26;
@@ -464,22 +585,23 @@ async function exportX(onlyMonth){
       box(r,false,i===rows.length-1);
     });
     const dl=rows.filter(x=>x.delay>0),on=rows.length?Math.round((rows.length-dl.length)/rows.length*100):0;
-    const px=rows.reduce((a,x)=>{const q=String(x.pax).match(/^(\d+)(?:\+(\d+))?/);return a+(q?(+q[1])+(+(q[2]||0)):0)},0);
-    const s=merged(rn++,`Flights ${rows.length}   ·   On-time ${on}%   ·   Delayed ${dl.length}   ·   PAX ${px}`,{name:"Calibri",size:11,bold:true,color:{argb:"FF1F3F8F"}},"FFE8EEF9",22);box(s,false,true);
+    const s=merged(rn++,`Flights ${rows.length}   ·   On-time ${on}%   ·   Delayed ${dl.length}   ·   PAX ${rows.reduce((a,x)=>a+paxN(x),0)}`,{name:"Calibri",size:11,bold:true,color:{argb:"FF1F3F8F"}},"FFE8EEF9",22);box(s,false,true);
     ws.getRow(rn++).height=10;
   }
-  ws.pageSetup.printArea=`B2:L${rn}`;   // الطباعة بدون العمود الفارغ → الجدول في وسط الورقة
+  ws.pageSetup.printArea=`B2:L${rn}`;
   const buf=await wb.xlsx.writeBuffer();
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  a.download=onlyMonth?`Flights_${selMonth}.xlsx`:`Flights_All_${today()}.xlsx`;a.click();
+  a.download=`${fname}_${today()}.xlsx`;a.click();
 }
 
 /* ================= التوجيه ================= */
-function route(){location.hash==="#firas"?dashGate():staffHome()}
+function rerender(){if(location.hash==="#firas")dash();else if(location.hash==="#search"){const res=$("#res");if(res)res.innerHTML=resultsHTML()}}
+function route(){closeMenu();const h=location.hash;
+  if(h==="#firas")dashGate(dash);else if(h==="#search")dashGate(searchPage);else staffHome();scrollTo(0,0)}
 store.on(ids=>{
   ids.forEach(i=>newIds.add(i));
-  if(location.hash==="#firas"){if(ss.get("fpin")===DASHBOARD_PIN&&!document.querySelector(".modal")){if($(".sv"))viewSheet(svOnly);else dash()}}
-  else if(!app.querySelector(".prog")&&!app.querySelector(".ok"))staffHome();
+  if((location.hash==="#firas"||location.hash==="#search")&&authed()){if(!document.querySelector(".modal"))rerender()}
+  else if(!location.hash&&!app.querySelector(".prog")&&!app.querySelector(".ok"))staffHome();
 });
 window.addEventListener("hashchange",route);
 store.init();route();
