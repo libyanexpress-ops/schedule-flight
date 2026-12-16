@@ -184,6 +184,10 @@ button,select,input{touch-action:manipulation}
  .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 .hintb{background:#f3f6fb;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;color:var(--ink)}
+.ok .ic::after{content:"";width:16px;height:30px;border:solid var(--gt);border-width:0 5px 5px 0;transform:rotate(45deg);margin-top:-6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb344;margin-left:6px;vertical-align:middle}
+.dp .dh button.cl{width:auto;padding:0 12px;font-size:13px;font-weight:700;font-family:inherit}
+.dp>button small{margin-right:0!important}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
 </style>
@@ -239,7 +243,7 @@ async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncod
 function staffOK(){return ss.get("fstaff")===STAFF_HASH}
 function staffGate(next){
   if(staffOK())return next();
-  app.innerHTML=topBar("سجل الرحلات","gate0")+`<div class="pin card"><div class="lockic">✈️</div><div class="q">رمز دخول الموظفين</div>
+  app.innerHTML=topBar("سجل الرحلات","gate0")+`<div class="pin card"><div class="q">رمز دخول الموظفين</div>
   <input class="inp" id="p" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:none;letter-spacing:2px">
   <div class="err" id="err"></div><button class="big" style="margin-top:10px" id="pb">دخول</button></div>`;
   const go=async()=>{if(await sha($("#p").value.trim().toLowerCase())===STAFF_HASH){ss.set("fstaff",STAFF_HASH);next()}else $("#err").textContent="الرمز غير صحيح"};
@@ -387,8 +391,8 @@ function review(){
   const rows=[["التاريخ",fmtDate(r.date)],["الطائرة",r.reg],["المسار",r.route],["رقم الرحلة",r.flt],["STD",r.std+"Z"],["ATD",r.atd+"Z"],
     ["DELAY",`<span class="badge ${delayCls(m)}" style="font-size:14px;padding:3px 10px">${delayText(m)}</span>`],["كود التأخير",r.dl],[H10,r.pax],[H11,r.bags]];
   return `<table class="rev">${rows.map(([a,b])=>`<tr><td>${a}</td><td>${a==="DELAY"?b:esc(b)}</td></tr>`).join("")}</table>
-  ${m>360?`<div class="warn">⚠️ التأخير أكثر من 6 ساعات — تأكد من STD و ATD (بتوقيت Zulu).</div>`:""}
-  ${dup?`<div class="warn">⚠️ الرحلة ${esc(r.flt)} بتاريخ ${fmtDate(r.date)} مسجلة قبل. تأكد إنك مش تكررها.</div>`:""}`;
+  ${m>360?`<div class="warn">التأخير أكثر من 6 ساعات — تأكد من STD و ATD (بتوقيت Zulu).</div>`:""}
+  ${dup?`<div class="warn">الرحلة ${esc(r.flt)} بتاريخ ${fmtDate(r.date)} مسجلة قبل. تأكد إنك مش تكررها.</div>`:""}`;
 }
 function renderStep(){
   while(STEPS[step].skip&&STEPS[step].skip())step++;
@@ -397,7 +401,7 @@ function renderStep(){
    <div class="prog"><i style="width:${idx/vis.length*100}%"></i></div>
    <div class="qn">سؤال ${idx} من ${vis.length}</div><div class="q">${s.q}</div>${s.html()}
    <div class="err" id="err"></div>
-   <div class="nav">${s.last?`<button class="nx" id="send" onclick="send()">✓ إرسال</button>`:`<button class="nx" onclick="next()">التالي</button>`}
+   <div class="nav">${s.last?`<button class="nx" id="send" onclick="send()">إرسال</button>`:`<button class="nx" onclick="next()">التالي</button>`}
    <button class="bk" onclick="back()">${step===0?"إلغاء":"رجوع"}</button></div></div></div>`;
   const v=$("#v");if(v&&!v.value&&v.type!=="date")v.focus();
   if(v)v.addEventListener("keydown",e=>{if(e.key==="Enter")next()});
@@ -407,11 +411,11 @@ function back(){const s=STEPS[step];s.read&&s.read();if(step===0){staffHome();re
 async function send(){
   const b=$("#send");b.disabled=true;b.textContent="جاري الإرسال...";
   try{const r=finalize();await store.add(r);
-    app.innerHTML=topBar("تسجيل رحلة","staff")+`<div class="wrap"><div class="card ok"><div class="ic">✓</div>
+    app.innerHTML=topBar("تسجيل رحلة","staff")+`<div class="wrap"><div class="card ok"><div class="ic"></div>
     <div class="q" style="margin-bottom:6px">تم تسجيل الرحلة</div><div style="color:var(--mut);direction:ltr">${esc(r.flt)} · ${esc(r.route)} · ${fmtDate(r.date)}</div></div>
     <button class="big" onclick="startForm()">+ تسجيل رحلة أخرى</button><div style="height:10px"></div>
     <button class="big ghost" onclick="staffHome()">الرئيسية</button></div>`;
-  }catch(e){b.disabled=false;b.textContent="✓ إرسال";$("#err").textContent="فشل الإرسال: "+e.message}
+  }catch(e){b.disabled=false;b.textContent="إرسال";$("#err").textContent="فشل الإرسال: "+e.message}
 }
 function startForm(){F={date:today(),paxmode:"PAX"};step=0;renderStep()}
 function staffHome(){
@@ -430,7 +434,7 @@ function topBar(title,mode){
   const right=mode==="staff"?`<button class="lnk" onclick="location.hash='firas'">الداشبورد</button>`
     :mode==="gate0"?""
     :mode==="gate"?`<button class="lnk" onclick="location.hash=''">فورم التسجيل</button>`
-    :`<button class="lnk menu" onclick="openMenu()" aria-label="القائمة">☰ القائمة</button>`;
+    :`<button class="lnk menu" onclick="openMenu()" aria-label="القائمة">القائمة</button>`;
   return (DEMO?`<div class="demo noprint">وضع تجريبي — البيانات محفوظة على هذا الجهاز فقط.</div>`:"")+
   `<div class="top noprint"><div><h1>${title}</h1><small>Libyan Express · الليبية السريعة</small></div>${right}</div>`;
 }
@@ -460,7 +464,7 @@ function dash(){
   const g=dashGroups();
   app.innerHTML=topBar("سجل الرحلات — الداشبورد","dash")+`<div class="wrap wide">
    <div class="bar noprint"><select id="ms"><option value="__all">كل الشهور</option>${ms.map(m=>`<option value="${m}" ${m===selMonth?"selected":""}>${mLabel(m)}</option>`).join("")}</select>
-    <span class="sp"></span><span class="upd">● مباشر · ${nowZ()}</span><button class="vt" onclick="toggleView()">⇄ ${document.body.classList.contains("sheetmode")?"بطاقات":"شكل الشيت"}</button></div>
+    <span class="sp"></span><span class="upd"><i class="dot"></i>مباشر · ${nowZ()}</span><button class="vt" onclick="toggleView()">${document.body.classList.contains("sheetmode")?"بطاقات":"شكل الشيت"}</button></div>
    <div class="vw-sheet"><div class="pg">${sheetHTML(g,selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),true)}</div></div>
    <div class="vw-cards">${cardsHTML(g)}</div>
    <div class="hint noprint">اضغط على أي رحلة لتعديلها أو حذفها</div></div>`;
@@ -475,12 +479,12 @@ function openMenu(){
   closeMenu();const d=document.createElement("div");d.className="drawer";
   const onSearch=location.hash==="#search";
   d.innerHTML=`<div class="dbg" onclick="closeMenu()"></div><div class="dp">
-   <div class="dh"><b>القائمة</b><button onclick="closeMenu()">✕</button></div>
-   ${onSearch?`<button onclick="go('firas')"><span>📋</span>الشيت (الرئيسية)</button>`:`<button onclick="go('search')"><span>🔍</span>البحث والفلترة<small>إحصائيات حسب الطائرة، الوجهة، الموعد...</small></button>`}
-   <button onclick="closeMenu();onSearch?exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search'):exportGroups(dashGroups(),selMonth==='__all'?'ALL MONTHS':mLabel(selMonth),'Flights_'+(selMonth==='__all'?'All':selMonth))"><span>⬇</span>حفظ Excel<small>${onSearch?"نتائج البحث":"الشيت المعروض"}</small></button>
-   <button onclick="closeMenu();setTimeout(()=>print(),200)"><span>🖨</span>طباعة / PDF</button>
-   <button onclick="go('')"><span>📝</span>فورم تسجيل رحلة</button>
-   <button onclick="ss.set('fpin','');ss.set('fstaff','');go('')" class="out"><span>🚪</span>خروج</button></div>`;
+   <div class="dh"><b>القائمة</b><button onclick="closeMenu()" class="cl">إغلاق</button></div>
+   ${onSearch?`<button onclick="go('firas')">الشيت (الرئيسية)</button>`:`<button onclick="go('search')">البحث والفلترة<small>إحصائيات حسب الطائرة، الوجهة، الموعد...</small></button>`}
+   <button onclick="closeMenu();onSearch?exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search'):exportGroups(dashGroups(),selMonth==='__all'?'ALL MONTHS':mLabel(selMonth),'Flights_'+(selMonth==='__all'?'All':selMonth))">حفظ Excel<small>${onSearch?"نتائج البحث":"الشيت المعروض"}</small></button>
+   <button onclick="closeMenu();setTimeout(()=>print(),200)">طباعة / PDF</button>
+   <button onclick="go('')">فورم تسجيل رحلة</button>
+   <button onclick="ss.set('fpin','');ss.set('fstaff','');go('')" class="out">خروج</button></div>`;
   document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
 }
 function closeMenu(){const d=$(".drawer");if(d)d.remove()}
@@ -496,7 +500,7 @@ function edit(id){
    ${fld("date","التاريخ","date")}${fld("reg","REG")}${fld("route","ROUTE")}${fld("flt","FLT NO")}${fld("std","STD (Z)")}${fld("atd","ATD (Z)")}
    ${fld("dl","DL CODE")}${fld("pax",H10)}${fld("bags",H11)}</div>
    <div class="nav"><button class="nx" id="es">حفظ</button><button class="bk" id="ec">إلغاء</button></div>
-   <button class="delb" onclick="del('${x.id}')">🗑 حذف الرحلة</button></div>`;
+   <button class="delb" onclick="del('${x.id}')">حذف الرحلة</button></div>`;
   document.body.appendChild(m);
   m.querySelector("#ec").onclick=()=>m.remove();
   m.querySelector("#es").onclick=async()=>{
@@ -577,7 +581,7 @@ function searchPage(){
   const keepFocus=document.activeElement&&document.activeElement.id==="f_flt";
   app.innerHTML=topBar("البحث والفلترة","dash")+`<div class="wrap wide">
   <div class="card flt noprint">
-   <div class="fh"><h2>🔍 الفلاتر</h2><button class="rst" onclick="resetF()">مسح الكل ↺</button></div>
+   <div class="fh"><h2>الفلاتر</h2><button class="rst" onclick="resetF()">مسح الكل</button></div>
    <div class="quick">${[["today","اليوم"],["week","آخر 7 أيام"],["month","هذا الشهر"],["last","الشهر الماضي"],["all","كل الفترات"]].map(([p,l])=>`<button onclick="period('${p}')">${l}</button>`).join("")}</div>
    <div class="fg">
     <label>من تاريخ<input type="date" value="${FL.from}" onchange="setF('from',this.value)"></label>
@@ -623,7 +627,7 @@ function resultsHTML(){
     ${kpi("مجموع الحقائب",r.reduce((a,x)=>a+bagN(x),0))}</div>
    <div class="brks noprint">${brk("حسب الطائرة",x=>x.reg,"pickReg")}${brk("حسب المسار",x=>x.route,"pickRoute")}${brk("حسب كود التأخير",x=>x.delay>0?(x.dl||"بدون كود"):"",null).replace("<h3>حسب كود التأخير</h3>","<h3>أسباب التأخير</h3>")}</div>
    <div class="bar noprint"><h2 style="margin:0">النتائج (${n})</h2><span class="sp"></span>
-    <button class="pri" onclick="exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search')">⬇ Excel النتائج</button><button onclick="print()">🖨 طباعة</button><button class="vt" onclick="toggleView()">⇄ عرض</button></div>
+    <button class="pri" onclick="exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search')">Excel النتائج</button><button onclick="print()">طباعة</button><button class="vt" onclick="toggleView()">عرض</button></div>
    ${n?`<div class="vw-sheet"><div class="pg">${sheetHTML(groupsFor(r),"SEARCH RESULTS",true)}</div></div><div class="vw-cards">${cardsHTML(groupsFor(r))}</div>`:`<div class="empty card">لا توجد رحلات تطابق الفلاتر</div>`}`;
 }
 function pickReg(r){FL.regs=[r];searchPage();scrollTo({top:0,behavior:"smooth"})}
