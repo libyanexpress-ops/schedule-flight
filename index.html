@@ -6,6 +6,13 @@
 <title>سجل الرحلات — الليبية السريعة</title>
 <meta name="theme-color" content="#1f3f8f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LXX Flights">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -147,6 +154,35 @@ table.sh tr.new td{animation:flash 2.5s}
 .delb{margin-top:10px;width:100%;border:0;background:#fdecee;color:var(--rt);border-radius:12px;padding:11px;font-weight:700;font-size:14px}
 @media print{.noprint,.drawer,.hint{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.xs{box-shadow:none}.kpis,.sent{break-inside:avoid}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:8mm}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior-y:none;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{touch-action:manipulation}
+.lockic{font-size:40px;margin-bottom:6px}
+.vw-cards,.vt{display:none}
+.mh{display:flex;justify-content:space-between;align-items:center;background:var(--blue);color:#fff;border-radius:12px;padding:10px 14px;margin:14px 0 8px;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:3}
+.mh span{font-size:12px;opacity:.85}
+.fc{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 6px rgba(20,40,90,.07);border-right:5px solid #cfd6e4;cursor:pointer}
+.fc:active{transform:scale(.99)}
+.fc.bg{border-right-color:#5cb85c}.fc.by{border-right-color:#f0c24b}.fc.br{border-right-color:#e0606e}
+.fc.new{animation:flash 2.5s}
+.fc .r1{display:flex;align-items:center;gap:8px;direction:ltr}
+.fc .r1 b{font-size:18px}.fc .r1 .rt{color:var(--mut);font-weight:700;font-size:14px;flex:1}
+.fc .r1 .badge{font-size:14px;padding:3px 10px}
+.fc .r2{direction:ltr;text-align:left;font-size:13px;color:var(--mut);margin-top:4px}
+.fc .r3{direction:ltr;display:flex;gap:14px;font-size:13px;margin-top:6px;color:var(--mut)}
+.fc .r3 b{color:var(--ink)}.fc .dl{background:#fdecee;color:var(--rt);border-radius:6px;padding:0 6px;font-weight:700}
+@media(max-width:760px){
+ .vw-cards{display:block}.vw-sheet{display:none}.vt{display:inline-block}
+ body.sheetmode .vw-cards{display:none}body.sheetmode .vw-sheet{display:block}
+ .vw-sheet .pg{justify-content:flex-start;-webkit-overflow-scrolling:touch}
+ .wrap{padding:12px}.top{padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}.top h1{font-size:15px}
+ .bar select,.bar button,.fg input,.fg select,.grid .inp{font-size:16px}
+ .q{font-size:20px}.chip{font-size:16px;padding:13px 6px}
+ .card .nav{position:sticky;bottom:0;background:#fff;margin:14px -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 18px 18px;box-shadow:0 -4px 12px rgba(0,0,0,.05)}
+ .kpi b{font-size:22px}.brks{grid-template-columns:1fr}
+ .modal{align-items:flex-end;padding:0}.modal .card{border-radius:20px 20px 0 0;max-height:92vh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
 </style>
@@ -164,7 +200,11 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "737770944258",
   appId: "1:737770944258:web:c0f35fd7acf91af344741b"
 };
-const DASHBOARD_PIN   = "2026";       // رقم دخول داشبورد فراس
+// رموز الدخول محفوظة كـ SHA-256 (الرمز نفسه مش مكتوب في الكود)
+// الموظفين: lxx.ops   ·   الداشبورد: 2027
+// لتغيير رمز: احسب SHA-256 للرمز الجديد (مثلاً من موقع sha256 online) وحطه هنا
+const STAFF_HASH = "3c977472e002552f0a39a26a7c07667df5dd0cbdcf0f33abb9ed6a7b9c3847be";
+const DASH_HASH  = "5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e";
 const H10 = "PAX";                 // اسم العمود العاشر
 const H11 = "BAGS";                // عدد الحقائب (رقم / NIL / CARGO)
 const DELAY_RED_AFTER = 30;           // أكثر من 30 دقيقة = أحمر، أقل = أصفر
@@ -193,7 +233,17 @@ function delayMin(std,atd){
 const delayText=m=>m==null?"":m<=0?"B.T":pad(Math.floor(m/60))+":"+pad(m%60);
 const delayCls=m=>m==null?"":m<=0?"g":m<=DELAY_RED_AFTER?"y":"r";
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const ss={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};   // يتذكر الدخول على نفس الجهاز
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function staffOK(){return ss.get("fstaff")===STAFF_HASH}
+function staffGate(next){
+  if(staffOK())return next();
+  app.innerHTML=topBar("سجل الرحلات","gate0")+`<div class="pin card"><div class="lockic">✈️</div><div class="q">رمز دخول الموظفين</div>
+  <input class="inp" id="p" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:none;letter-spacing:2px">
+  <div class="err" id="err"></div><button class="big" style="margin-top:10px" id="pb">دخول</button></div>`;
+  const go=async()=>{if(await sha($("#p").value.trim().toLowerCase())===STAFF_HASH){ss.set("fstaff",STAFF_HASH);next()}else $("#err").textContent="الرمز غير صحيح"};
+  $("#p").addEventListener("keydown",e=>{if(e.key==="Enter")go()});$("#pb").onclick=go;
+}
 
 
 /* ================= الرحلات السابقة (من الشيت) — تنضاف مرة وحدة لو القاعدة فاضية ================= */
@@ -362,19 +412,20 @@ function staffHome(){
 let selMonth="__all", newIds=new Set();
 function topBar(title,mode){
   const right=mode==="staff"?`<button class="lnk" onclick="location.hash='firas'">الداشبورد</button>`
+    :mode==="gate0"?""
     :mode==="gate"?`<button class="lnk" onclick="location.hash=''">فورم التسجيل</button>`
     :`<button class="lnk menu" onclick="openMenu()" aria-label="القائمة">☰ القائمة</button>`;
   return (DEMO?`<div class="demo noprint">وضع تجريبي — البيانات محفوظة على هذا الجهاز فقط.</div>`:"")+
   `<div class="top noprint"><div><h1>${title}</h1><small>Libyan Express · الليبية السريعة</small></div>${right}</div>`;
 }
-function authed(){return ss.get("fpin")===DASHBOARD_PIN}
+function authed(){return ss.get("fpin")===DASH_HASH}
 function dashGate(next){
   if(authed())return next();
   app.innerHTML=topBar("داشبورد فراس","gate")+`<div class="pin card"><div class="q">أدخل رقم الدخول</div>
   <input class="inp" id="p" type="password" inputmode="numeric" maxlength="8"><div class="err" id="err"></div>
   <button class="big" style="margin-top:10px" id="pb">دخول</button></div>`;
-  const go=()=>{if($("#p").value===DASHBOARD_PIN){ss.set("fpin",DASHBOARD_PIN);next()}else $("#err").textContent="رقم غير صحيح"};
-  $("#p").focus();$("#p").addEventListener("keydown",e=>{if(e.key==="Enter")go()});$("#pb").onclick=go;
+  const go=async()=>{if(await sha($("#p").value.trim())===DASH_HASH){ss.set("fpin",DASH_HASH);next()}else $("#err").textContent="رقم غير صحيح"};
+  $("#p").addEventListener("keydown",e=>{if(e.key==="Enter")go()});$("#pb").onclick=go;
 }
 // كل الشهور من أول رحلة لين الشهر الحالي، متسلسلة (DEC 2026 ← JAN 2027 ← ...) حتى لو شهر ما فيه رحلات
 function sheetMonths(){const l=monthsAvail().slice().reverse();let [y,m]=l[0].split("-").map(Number);const end=l[l.length-1],out=[];
@@ -393,12 +444,13 @@ function dash(){
   const g=dashGroups();
   app.innerHTML=topBar("سجل الرحلات — داشبورد فراس","dash")+`<div class="wrap wide">
    <div class="bar noprint"><select id="ms"><option value="__all">كل الشهور</option>${ms.map(m=>`<option value="${m}" ${m===selMonth?"selected":""}>${mLabel(m)}</option>`).join("")}</select>
-    <span class="sp"></span><span class="upd">● مباشر · آخر تحديث ${nowZ()}</span></div>
-   <div class="pg">${sheetHTML(g,selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),true)}</div>
+    <span class="sp"></span><span class="upd">● مباشر · ${nowZ()}</span><button class="vt" onclick="toggleView()">⇄ ${document.body.classList.contains("sheetmode")?"بطاقات":"شكل الشيت"}</button></div>
+   <div class="vw-sheet"><div class="pg">${sheetHTML(g,selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),true)}</div></div>
+   <div class="vw-cards">${cardsHTML(g)}</div>
    <div class="hint noprint">اضغط على أي رحلة لتعديلها أو حذفها</div></div>`;
   $("#ms").value=selMonth;
   $("#ms").onchange=e=>{selMonth=e.target.value;dash()};
-  if(selMonth==="__all"){const last=app.querySelectorAll(".xs tr.mb");if(last.length>1)setTimeout(()=>last[last.length-1].scrollIntoView({block:"start"}),0)}
+  if(selMonth==="__all"){const last=app.querySelectorAll(innerWidth<=760&&!document.body.classList.contains("sheetmode")?".vw-cards .mh":".xs tr.mb");if(last.length>1)setTimeout(()=>last[last.length-1].scrollIntoView({block:"start"}),0)}
   newIds.clear();
 }
 
@@ -412,7 +464,7 @@ function openMenu(){
    <button onclick="closeMenu();onSearch?exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search'):exportGroups(dashGroups(),selMonth==='__all'?'ALL MONTHS':mLabel(selMonth),'Flights_'+(selMonth==='__all'?'All':selMonth))"><span>⬇</span>حفظ Excel<small>${onSearch?"نتائج البحث":"الشيت المعروض"}</small></button>
    <button onclick="closeMenu();setTimeout(()=>print(),200)"><span>🖨</span>طباعة / PDF</button>
    <button onclick="go('')"><span>📝</span>فورم تسجيل رحلة</button>
-   <button onclick="ss.set('fpin','');go('')" class="out"><span>🚪</span>خروج</button></div>`;
+   <button onclick="ss.set('fpin','');ss.set('fstaff','');go('')" class="out"><span>🚪</span>خروج</button></div>`;
   document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
 }
 function closeMenu(){const d=$(".drawer");if(d)d.remove()}
@@ -456,6 +508,21 @@ function sheetHTML(groups,label,clickable){
   }
   return h+`</table>`;
 }
+
+/* ---------- عرض البطاقات للهاتف ---------- */
+function cardsHTML(groups){
+  return groups.map(({m,rows})=>{
+    const on=rows.filter(x=>x.delay<=0).length;
+    return `<div class="mh"><b>${mLabel(m)}</b><span>${rows.length} رحلة${rows.length?` · ${Math.round(on/rows.length*100)}% في الموعد`:""}</span></div>`+
+    (rows.length?rows.slice().reverse().map(x=>`<div class="fc b${delayCls(x.delay)} ${newIds.has(x.id)?"new":""}" onclick="edit('${x.id}')">
+      <div class="r1"><b>${esc(x.flt)}</b><span class="rt">${esc(x.route)}</span><span class="badge ${delayCls(x.delay)}">${delayText(x.delay)}</span></div>
+      <div class="r2">${fmtDate(x.date)} · ${esc(x.reg)} · STD ${esc(x.std)}Z → ATD ${esc(x.atd)}Z</div>
+      <div class="r3">${x.dl&&x.dl!=="NIL"?`<span class="dl">${esc(x.dl)}</span>`:""}<span>PAX <b>${esc(x.pax??"—")}</b></span><span>BAGS <b>${esc(x.bags||"—")}</b></span></div></div>`).join("")
+      :`<div class="empty">لا توجد رحلات</div>`);
+  }).join("");
+}
+function toggleView(){document.body.classList.toggle("sheetmode");try{localStorage.setItem("fview",document.body.classList.contains("sheetmode")?"sheet":"cards")}catch(e){}rerender();if(location.hash==="#search")searchPage()}
+try{if(localStorage.getItem("fview")==="sheet")document.body.classList.add("sheetmode")}catch(e){}
 
 /* ================= البحث والفلترة ================= */
 let FL={from:"",to:"",regs:[],dep:"",arr:"",flt:"",status:"all",dl:"",type:"all"};
@@ -539,8 +606,8 @@ function resultsHTML(){
     ${kpi("مجموع الحقائب",r.reduce((a,x)=>a+bagN(x),0))}</div>
    <div class="brks noprint">${brk("حسب الطائرة",x=>x.reg,"pickReg")}${brk("حسب المسار",x=>x.route,"pickRoute")}${brk("حسب كود التأخير",x=>x.delay>0?(x.dl||"بدون كود"):"",null).replace("<h3>حسب كود التأخير</h3>","<h3>أسباب التأخير</h3>")}</div>
    <div class="bar noprint"><h2 style="margin:0">النتائج (${n})</h2><span class="sp"></span>
-    <button class="pri" onclick="exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search')">⬇ Excel النتائج</button><button onclick="print()">🖨 طباعة</button></div>
-   <div class="pg">${n?sheetHTML(groupsFor(r),"SEARCH RESULTS",true):`<div class="empty card">لا توجد رحلات تطابق الفلاتر</div>`}</div>`;
+    <button class="pri" onclick="exportGroups(groupsFor(filtered()),'SEARCH RESULTS','Flights_Search')">⬇ Excel النتائج</button><button onclick="print()">🖨 طباعة</button><button class="vt" onclick="toggleView()">⇄ عرض</button></div>
+   ${n?`<div class="vw-sheet"><div class="pg">${sheetHTML(groupsFor(r),"SEARCH RESULTS",true)}</div></div><div class="vw-cards">${cardsHTML(groupsFor(r))}</div>`:`<div class="empty card">لا توجد رحلات تطابق الفلاتر</div>`}`;
 }
 function pickReg(r){FL.regs=[r];searchPage();scrollTo({top:0,behavior:"smooth"})}
 function pickRoute(rt){const[a,...b]=rt.split("-");FL.dep=a;FL.arr=b.join("-");searchPage();scrollTo({top:0,behavior:"smooth"})}
@@ -597,11 +664,11 @@ async function exportGroups(groups,label,fname){
 /* ================= التوجيه ================= */
 function rerender(){if(location.hash==="#firas")dash();else if(location.hash==="#search"){const res=$("#res");if(res)res.innerHTML=resultsHTML()}}
 function route(){closeMenu();const h=location.hash;
-  if(h==="#firas")dashGate(dash);else if(h==="#search")dashGate(searchPage);else staffHome();scrollTo(0,0)}
+  if(h==="#firas")dashGate(dash);else if(h==="#search")dashGate(searchPage);else staffGate(staffHome);scrollTo(0,0)}
 store.on(ids=>{
   ids.forEach(i=>newIds.add(i));
   if((location.hash==="#firas"||location.hash==="#search")&&authed()){if(!document.querySelector(".modal"))rerender()}
-  else if(!location.hash&&!app.querySelector(".prog")&&!app.querySelector(".ok"))staffHome();
+  else if(!location.hash&&staffOK()&&!app.querySelector(".prog")&&!app.querySelector(".ok"))staffHome();
 });
 window.addEventListener("hashchange",route);
 store.init();route();
