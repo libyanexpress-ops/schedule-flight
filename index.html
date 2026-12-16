@@ -195,6 +195,16 @@ button,select,input{touch-action:manipulation}
 .nx.dang{background:#c62828}
 .modal.cf .card .nav{position:static!important;margin:18px 0 0!important;padding:0!important;box-shadow:none!important;background:none!important}
 .modal.cf .card{padding-bottom:20px!important}
+.xs td.n.bad{background:#c62828!important;color:#fff!important;position:relative}
+.xs td.n.bad::after{content:"!";position:absolute;top:1px;right:3px;font-size:10px}
+.fc.hasbad{box-shadow:0 0 0 2px #e57373}
+.fc.er{border-right-color:#c62828}
+.iss{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fdecee;color:#9c0006;border-radius:10px;padding:7px 10px;margin-top:6px;font-size:13px;font-weight:600}
+.iss button{border:0;background:#fff;color:var(--mut);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;font-family:inherit;flex:0 0 auto}
+.isbox{background:#fdecee;color:#9c0006;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:6px;line-height:1.8}
+.errb{background:#c62828!important;color:#fff!important;border:0}
+.regs.efl{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:10px}.efl button{white-space:nowrap;height:38px!important;padding:0 12px!important;width:auto}
+.dp .cnt{font-style:normal;background:#c62828;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-right:6px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
 
@@ -274,7 +284,7 @@ const DASH_HASH  = "5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89
 const H10 = "PAX";                 // اسم العمود العاشر
 const H11 = "BAGS";                // عدد الحقائب (رقم / NIL / CARGO)
 const DELAY_RED_AFTER = 30;           // أكثر من 30 دقيقة = أحمر، أقل = أصفر
-const REGS   = ["5A-WAC","5A-ATR","9H-RUN"];
+const REGS   = ["5A-WAC","5A-ATR","9H-RUN","5A-LEX","5A-DUA"];
 const ROUTES = ["MJI-BEN","MJI-SEB","MJI-FCO","MJI-HLSM","MJI-HLCH","MJI-SDR","MJI-MLA","MJI-GAL"];
 const FLTS   = ["LXX340","LXX500","LXX502","LXX520","LXX535","LXX540","LXX600","LXX610","LXX650","XZ0353","XZ0356","DAK0351"];
 const DL_CODES = [
@@ -334,6 +344,248 @@ const SEED=[
 ].map(([date,reg,route,flt,std,atd,dl,pax,bags])=>({id:"s_"+date.replace(/-/g,"")+"_"+flt+"_"+std.replace(":",""),
   type:pax==="FERRY"?"FERRY":bags==="CARGO"?"CARGO":"PAX",date,reg,route,flt,std,atd,delay:delayMin(std,atd),dl,pax,bags,createdAt:0}));
 
+
+/* ================= أرشيف 2026 (من شيت الإكسل: يناير → نوفمبر) — يُستورد مرة وحدة ================= */
+const HIST_KEY="_import_hist2026";
+// قيمة الديلاي كما هي مكتوبة في الشيت لما تختلف عن الحساب من الأوقات (تُعرض وتظهر في أخطاء الإدخالات)
+const HIST_REC={"h_20260101_LXX510_1515":"0:55","h_20260511_LXX900_1515":"1:00","h_20260607_LXX610_0530":"NIL","h_20260727_5AATR_1030":"R96-T96",
+ "h_20260901_LXX650_0600":"O.T","h_20260908_LXX650_0600":"O.T","h_20260910_LXX490_0600":"NIL","h_20260913_XZ0356_0945":"O.T","h_20260914_LXX535_1000":"O.T",
+ "h_20260920_LXX520_0600":"O.T","h_20260920_DAK0351_1625":"O.T","h_20260923_LXX610_0530":"00:12","h_20260924_XZ0356_0830":"B.T","h_20260924_AEZ353_1440":"B.T",
+ "h_20260929_5ALEX_0300":"O.T","h_20260930_DAK351_1500":"O.T","h_20261009_LXX900_0500":"O.T","h_20261013_5A-LEX_0500":"","h_20261017_LXX600_0500":"O.T",
+ "h_20261026_LXX610_0530":"B.T","h_20261026_XZ0353_1300":"B.T","h_20261027_LXX650_0600":"O.T","h_20261028_LXX540_0700":"O.T","h_20261030_LXX5003_1530":"02:20"};
+const HIST_NOTE={"h_20260915_XZ0354_0915":"نفس الأوقات والركاب والحقائب لرحلة XZ0353 يوم 14/09 — غالباً سطر مكرر أو منسوخ غلط"};
+// تصحيحات على رحلات ديسمبر المسجلة قبل
+const HIST_PATCH={"s_20261213_LXX520_0530":{dlyRec:"00:20"},"s_20261211_LXX502_1600":{note:"في الشيت مكتوب LXXX502"}};
+const HIST=`2026-01-01|5A-GRA|HLLM-HLSM|LXX520|07:00|06:48|NIL|58|57
+2026-01-01|5A-GRA|HLLM-HLCH|LXX610|11:10|11:46|DL36|49|57
+2026-01-01|5A-GRA|HLLM-HLMB|LXX510|15:15|16:20|DL87|76|62
+2026-01-03|5A-GRA|HLLM-HLMB|LXX510|10:00|09:29|NIL|39|38
+2026-01-03|5A-GRA|HLLM-OEJN|LXX5002|18:15|17:47|NIL|114|136
+2026-01-04|5A-GRA|HLLM-HLCH|LXX610|07:00|06:57|NIL|47|50
+2026-05-11|5A-WAC|HLLM-HLCH|LXX610|09:30|09:40|DL48|17|17
+2026-05-11|5A-WAC|HLLM-HLMS|LXX900|15:15|16:16|DL36|NIL|NIL
+2026-05-13|5A-WAC|MJI-A103|LXX540|07:00|07:07|DL99|42|49
+2026-05-17|5A-WAC|MJI-NC115|LXX610|05:30|07:20|DL43|35|34
+2026-05-18|5A-WAC|HLLM-HLCH|LXX610|05:30|05:15|NIL|39|47
+2026-05-20|5A-WAC|HLLM-HLZG|LXX540|07:00|07:35|DL87|36|40
+2026-05-21|5A-WAC|MJI-NC115|LXX610|05:30|05:41|DL99|75|84
+2026-05-22|5A-WAC|HLLM-HLGT|LXX350|07:00|06:53|NIL|92|116
+2026-05-24|5A-WAC|MJI-NC115|LXX610|07:30|07:11|NIL|33|38
+2026-05-25|5A-WAC|MJI-NC115|LXX610|05:00|04:59|NIL|24|31
+2026-05-25|5A-WAC|MJI-A103|LXX540|10:00|09:33|NIL|12|6
+2026-05-31|5A-WAC|MJI-NC115|LXX610|05:30|05:22|NIL|60|61
+2026-06-01|5A-WAC|MJI-NC115|LXX610|05:30|05:11|NIL|36|31
+2026-06-01|5A-WAC|HLLM-HLMS|LXX900|10:00|10:02|NIL|NIL|NIL
+2026-06-03|5A-WAC|MJI-A103|LXX540|07:00|06:55|NIL|79|65
+2026-06-04|5A-WAC|MJI-NC115|LXX610|05:30|05:20|NIL|64|61
+2026-06-07|5A-WAC|MJI-NC115|LXX610|05:30|05:35|NIL|57|58
+2026-06-09|5A-WAC|MJI-A103|LXX540|07:00|06:58|NIL|69|56
+2026-06-11|5A-WAC|MJI-NC115|LXX610|05:30|05:05|NIL|47|45
+2026-06-13|5A-WAC|HLLM-HLMS|LXX901|07:00|06:45|NIL|NIL|NIL
+2026-06-21|5A-WAC|HLLM-LIPK|LXX910|12:00|14:02|DL63|NIL|NIL
+2026-07-19|5A-ATR|HLLM-HLGT|LXX340|06:30|06:35|NIL|9|9
+2026-07-26|5A-ATR|HLLM-HLWF|5AATR|14:30|15:10||0|0
+2026-07-27|5A-ATR|HLLM-HLLB|5AATR|10:30|11:14|DL34|0|0
+2026-07-28|5A-ATR|HLLM-HLGT|5AATR|05:00|05:27|DL34|11|8
+2026-07-30|5A-ATR|HLLM-HLGT|LXX340|05:00|05:14|NIL|11|11
+2026-08-01|5A-ATR|HLLM-HLLS|LXX340|05:00|05:00|NIL|13|13
+2026-08-01|5A-WAC|LIPK-HLLM|LXX911|11:00|12:27|NIL|0|0
+2026-08-02|5A-ATR|HLLM-HLMB|5AATR|20:00|21:30|DL11|0|0
+2026-08-04|5A-ATR|HLLM-HLGT|LXX340|05:00|05:05|NIL|9|9
+2026-08-04|5A-WAC|HLLM-HLGL|LXX650|07:00|07:10|NIL|66|51
+2026-08-05|5A-WAC|HLLM-HLRA|LXX535|05:30|05:25|NIL|55|48
+2026-08-06|5A-ATR|HLLM-HLLS|LXX340|06:00|05:45|NIL|5|5
+2026-08-06|5A-WAC|HLLM-HLWA|LXX490|05:30|05:46|NIL|58|50
+2026-08-06|5A-ATR|HLLM-HLWA|5AATR|13:00|14:01|DL09|0|11
+2026-08-07|5A-WAC|HLLM-HLMS|LXX901|06:00|06:08|NIL|0|0
+2026-08-07|5A-ATR|HLLM-HLLS|5AATR|07:00|06:49|NIL|13|12
+2026-08-08|5A-ATR|HLLM-HLLS|LXX340|07:00|06:45|NIL|0|0
+2026-08-09|5A-ATR|HLLM-HLGT|LXX340|05:00|05:03|NIL|8|8
+2026-08-11|5A-ATR|HLLM-HLGT|LXX340|06:00|05:34|NIL|9|10
+2026-08-11|5A-ATR|HLLM-HECA|5AATR|12:00|13:25|DL09|0|0
+2026-08-12|5A-ATR|HLLM-HLMB|5AATR|13:00|14:14|DL11|1|0
+2026-08-13|5A-ATR|HLLM-HLGT|LXX340|06:00|05:43|NIL|8|12
+2026-08-13|5A-ATR|HLLM-HLRA|LXX350|13:00|14:39|DL09|0|0
+2026-08-14|5A-WAC|HLLM-DRZA|LXX5900|05:00|09:53|DL86|159|137
+2026-08-15|5A-ATR|HLLM-HLGL|LXX350|04:00|04:14|NIL|0|0
+2026-08-16|5A-WAC|HLLM-HLWA|LXX490|08:30|07:33|NIL|84|58
+2026-08-16|5A-WAC|HLLM-HLSM|LXX520|13:00|12:31|NIL|73|57
+2026-08-17|5A-WAC|HLLM-HLSD|LXX535|06:30|06:43|NIL|53|42
+2026-08-18|5A-WAC|HLLM-HLGL|LXX535|06:30|06:24|NIL|79|55
+2026-08-18|5A-WAC|HLLM-HECA|LXX2040|22:30|22:27|NIL|20|0
+2026-08-19|5A-WAC|HLLM-HLZG|LXX540|07:00|07:00|NIL|29|27
+2026-08-20|5A-WAC|HLLM-HLWA|LXX490|09:00|08:47|NIL|80|68
+2026-08-20|5A-ATR|HLLM-HLMS|LXX900|17:00|17:05|NIL|0|0
+2026-08-22|5A-WAC|HLLM-HLLS|LXX600|05:00|04:55|NIL|0|0
+2026-08-22|5A-ATR|HLLM-HLLS|LXX340|07:00|06:47|NIL|12|12
+2026-08-23|5A-WAC|HLLM-HLSM|LXX520|06:00|06:15|NIL|62|45
+2026-08-23|5A-ATR|HLLM-HLLS|LXX340|06:00|05:56|NIL|13|16
+2026-08-24|5A-WAC|HLLM-HLCH|LXX610|05:30|05:30|NIL|48|50
+2026-08-24|5A-WAC|HLLM-HLSD|LXX535|10:00|10:06|NIL|57|43
+2026-08-25|5A-WAC|HLLM-HLGL|LXX650|06:30|06:39|NIL|73|43
+2026-08-25|5A-ATR|HLLM-HLSD|LXX535|06:30|06:51|DL86|14|0
+2026-08-26|5A-WAC|HLLM-HLCH|LXX610|05:30|05:30|NIL|33|31
+2026-08-26|5A-WAC|HLLM-HLRA|LXX537|10:00|09:52|NIL|57|49
+2026-08-27|5A-WAC|HLLM-HLWA|LXX490|06:00|06:08|NIL|33|27
+2026-08-27|5A-ATR|HLLM-HLGT|LXX340|06:00|05:48|NIL|18|21
+2026-08-28|5A-ATR|HLLM-HLMB|LXX510|07:30|07:50|DL63|3|0
+2026-08-29|5A-ATR|HLLM-HLLS|LXX340|06:00|06:18|DL34|11|13
+2026-08-29|5A-WAC|HLLM-HLGL|LXX650|06:00|06:14|NIL|67|56
+2026-08-30|5A-WAC|HLLM-HLSM|LXX520|06:00|06:00|NIL|77|54
+2026-08-31|5A-WAC|HLLM-HLCH|LXX610|05:30|06:08|DL34|40|35
+2026-08-31|5A-WAC|HLLM-HLSD|LXX535|10:00|10:12|NIL|58|39
+2026-09-01|5A-WAC|HLLM-HLGL|LXX650|06:00|05:58|NIL|85|75
+2026-09-01|5A-DUA|HLLM-HLGT|5ADUA|06:00|06:55|DL63|4|4
+2026-09-02|5A-WAC|HLLM-HLZG|LXX540|07:00|06:44|NIL|47|44
+2026-09-02|5A-WAC|HLLM-HLCH|LXX610|14:30|14:12|NIL|40|37
+2026-09-03|5A-WAC|HLLM-HLRA|LXX537|06:00|06:22|DL34|54|59
+2026-09-03|5A-WAC|HLLM-HLWA|LXX490|10:00|10:51|DL93|65|53
+2026-09-03|5A-LEX|HLLM-DTMB|5ALEX|05:30|05:54|DL63|6|NIL
+2026-09-03|5A-DUA|HLLM-HLGT|5ADUA|06:00|06:11|NIL|5|1
+2026-09-04|5A-LEX|HLLM-HLGT|5ALEX|06:00|05:53|NIL|5|5
+2026-09-05|5A-WAC|HLLM-HLLS|LXX600|05:00|05:00|NIL|20|16
+2026-09-06|5A-WAC|HLLM-HLSM|LXX520|06:00|06:00|NIL|64|55
+2026-09-06|5A-LEX|HLLM-HLSM|5ALEX|06:00|06:24|NIL|6|0
+2026-09-06|9H-RUN|HLLM-LIRF|XZ0356|09:50|09:59|NIL|44|28
+2026-09-06|9H-RUN|HLLM-LMML|DAK0351|16:30|16:30|NIL|60|50
+2026-09-06|5A-LEX|HLLM-HLMS|5ALEX|16:30|17:56|DL63|0|0
+2026-09-07|5A-WAC|HLLM-HLCH|LXX610|05:30|05:30|NIL|48|48
+2026-09-07|5A-LEX|HLLM-HLGT|5ALEX|06:00|06:56|DL63|4|4
+2026-09-07|5A-WAC|HLLM-HLSD|LXX535|10:00|10:07|NIL|73|55
+2026-09-07|9H-RUN|HLLM-LIME|XZ0356|09:15|09:58|DL93|67|44
+2026-09-08|5A-WAC|HLLM-HLGL|LXX650|06:00|06:02|NIL|87|66
+2026-09-09|5A-WAC|HLLM-HLZG|LXX540|07:00|06:52|NIL|29|28
+2026-09-09|5A-LEX|HLLM-HLGS|5A-LEX|07:00|07:37|NIL|6|0
+2026-09-09|5A-LEX|HLLM-HLMS|5A-LEX|14:30|15:40|DL93|2|0
+2026-09-09|5A-WAC|HLLM-HLRA|LXX537|14:30|14:30|NIL|54|56
+2026-09-09|9H-RUN|HLLM-LMML|DAK0354|17:20|17:35|NIL|74|75
+2026-09-10|5A-WAC|HLLM-HLWA|LXX490|06:00|06:03|NIL|56|41
+2026-09-10|5A-WAC|HLLM-HLGT|LXX350|10:10|10:07|NIL|19|18
+2026-09-10|9H-RUN|HLLM-LIRF|XZ0356|08:30|08:21|NIL|61|47
+2026-09-10|9H-RUN|HLLM-LIME|XZ0356|14:40|15:11|DL93|33|17
+2026-09-12|5A-WAC|HLLM-HLLB|LXX500|09:00|10:22|DL22|5|150/PCS
+2026-09-12|5A-WAC|HLLM-HLLB|LXX502|15:00|16:36|DL23|5|150/PCS
+2026-09-13|5A-WAC|HLLM-HLSM|LXX520|06:00|06:54|DL32|104|81
+2026-09-13|9H-RUN|HLLM-LIRF|XZ0356|09:45|09:50|NIL|62|41
+2026-09-13|9H-RUN|HLLM-LMML|DAK0351|16:25|16:21|NIL|56|47
+2026-09-13|5A-ATR|HLLM-HLGT|LXX340|06:00|06:29|DL32|9|8
+2026-09-14|5A-WAC|HLLM-HLCH|LXX610|05:30|05:47|DL34/85|50|41
+2026-09-14|5A-WAC|HLLM-HLSD|LXX535|10:00|10:02|NIL|60|39
+2026-09-14|5A-ATR|HLLM-HLMB|LXX510|12:00|12:47|DL16|1|0
+2026-09-14|9H-RUN|HLLM-LIME|XZ0353|09:15|09:09|NIL|54|40
+2026-09-15|5A-WAC|HLLM-HLGL|XZ0354|09:15|09:09|NIL|54|40
+2026-09-15|5A-ATR|HLLM-HLGL|LXX340|05:30|05:47|NIL|3|0
+2026-09-16|5A-WAC|HLLM-HLZG|LXX540|07:00|06:59|NIL|41|46
+2026-09-16|5A-WAC|HLLM-HLRA|LXX537|14:30|14:49|DL87/34|71|67
+2026-09-16|5A-LEX|HLLM-HLMS|5ALEX|09:30|15:55|DL87/35|0|0
+2026-09-16|9H-RUN|HLLM-LMML|DAK0351|17:20|16:26|NIL|69|69
+2026-09-17|9H-RUN|HLLM-LIRF|XZ0356|08:30|08:21|NIL|64|49
+2026-09-17|9H-RUN|HLLM-LIME|XZ0356|14:40|14:52|DL93|61|47
+2026-09-17|5A-WAC|HLLM-HLGL|LXX650|05:30|05:44|DL93|87|67
+2026-09-17|5A-ATR|HLLM-HLGT|LXX340|06:00|05:54|NIL|10|10
+2026-09-17|5A-WAC|HLLM-HLCH|LXX610|10:30|12:15|DL93|67|61
+2026-09-19|5A-WAC|HLLM-HLLS|LXX600|05:00|05:37|DL63|0|0
+2026-09-19|5A-ATR|HLLM-HLLS|LXX340|06:00|07:07|DL64|11|10
+2026-09-20|5A-WAC|HLLM-HLSM|LXX520|06:00|06:02|NIL|67|55
+2026-09-20|5A-ATR|HLLM-HLLS|LXX340|06:00|06:13|NIL|14|14
+2026-09-20|9H-RUN|HLLM-LIRF|XZ0356|09:45|10:15|DL93|61|45
+2026-09-20|9H-RUN|HLLM-LIME|DAK0351|16:25|16:28|NIL|53|38
+2026-09-21|5A-WAC|HLLM-HLCH|LXX610|05:30|05:24|NIL|35|36
+2026-09-21|5A-WAC|HLLM-HLRA|LXX535|10:00|10:07|NIL|90|60
+2026-09-21|9H-RUN|HLLM-LIME|XZ0353|09:15|09:09|NIL|61|42
+2026-09-22|5A-WAC|HLLM-HLGL|LXX650|06:00|07:03|DL87|112|87
+2026-09-23|9H-RUN|HLLM-LIME|XZ0351|15:00|15:05|NIL|53|39
+2026-09-23|5A-WAC|HLLM-HLCH|LXX610|05:30|05:47|NIL|48|45
+2026-09-23|5A-WAC|HLLM-HLRA|LXX537|10:00|09:59|NIL|57|48
+2026-09-23|5A-ATR|HLLM-DTTA|LXX200|13:00|13:20|NIL|0|0
+2026-09-24|5A-WAC|HLLM-HLGL|LXX650|05:30|06:16|DL85/87|101|87
+2026-09-24|5A-ATR|HLLM-HLGT|LXX340|06:00|05:44|NIL|17|20
+2026-09-24|9H-RUN|HLLM-LIRF|XZ0356|08:30|08:53|NIL|31|21
+2026-09-24|9H-RUN|HLLM-LIME|AEZ353|14:40|14:51|NIL|29|15
+2026-09-25|5A-WAC|HLLM-HLLS|LXX600|05:30|05:37|NIL|41|38
+2026-09-25|5A-ATR|HLLM-HLMS|LXX900|06:30|06:06|NIL|0|0
+2026-09-26|5A-ATR|HLLM-DTTA|LXX200|06:30|07:10|DL83|FERRY|NIL
+2026-09-27|5A-WAC|HLLM-HLSM|LXX520|06:00|09:24|DL72|78|56
+2026-09-27|9H-RUN|HLLM-LIRF|XZ0356|09:45|09:32|NIL|46|39
+2026-09-27|9H-RUN|HLLM-LIME|DAK0351|16:25|16:30|NIL|72|76
+2026-09-28|5A-WAC|HLLM-HLCH|LXX610|05:30|05:27|NIL|41|47
+2026-09-28|5A-ATR|HLLM-HLGT|LXX340|05:00|05:27|DL41|15|16
+2026-09-28|5A-WAC|HLLM-HLRA|LXX535|10:00|09:52|NIL|52|36
+2026-09-28|9H-RUN|HLLM-LIME|XZ0353|09:15|09:19|NIL|43|27
+2026-09-29|5A-WAC|HLLM-HLGL|LXX650|06:00|06:10|NIL|103|88
+2026-09-29|5A-ATR|HLLM-DTTA|LXX200|10:00|10:20|NIL|0|0
+2026-09-29|5A-LEX|HLLM-HLMS|5ALEX|03:00|03:02|NIL|0|0
+2026-09-30|5A-WAC|HLLM-HLZG|LXX540|07:00|06:55|NIL|38|38
+2026-09-30|5A-WAC|HLLM-HLCH|LXX610|14:20|14:51|DL92|40|37
+2026-09-30|9H-RUN|HLLM-LMML|DAK351|15:00|15:02|NIL|50|58
+2026-10-01|5A-WAC|HLLM-HLGL|LXX650|05:30|06:07|NIL|101|86
+2026-10-01|5A-ATR|HLLM-HLLS|LXX340|06:00|06:15|NIL|14|16
+2026-10-01|9H-RUN|HLLM-FCO|XZ0356|08:30|09:01|DL82|36|23
+2026-10-01|9H-RUN|HLLM-BGY|XZ0353|14:40|14:40|NIL|12|11
+2026-10-01|5A-WAC|HLLM-HLCH|LXX610|10:30|11:42|DL93|51|60
+2026-10-01|5A-WAC|HLLM-HLLS|LXX600|16:30|18:35|DL93|2|150
+2026-10-01|5A-WAC|HLLM-HLLS|LXX602|21:30|23:32|DL93|4|120
+2026-10-02|5A-WAC|HLLM-HLRA|LXX537|06:00|06:05|NIL|55|55
+2026-10-02|5A-ATR|HLLM-HEAL|LXX2020|07:00|09:30|DL63|10|0
+2026-10-03|5A-WAC|HLLM-HLLS|LXX600|05:00|05:13|NIL|0|0
+2026-10-03|5A-ATR|HLLM-HLFE|LXX615|05:00|06:08|NIL|1|0
+2026-10-03|5A-ATR|HLLM-HLLS|LXX602|09:30|11:13|DL93|17|14
+2026-10-04|5A-LEX|HLLM-HLCA|5ALEX|09:00|11:11|DL63|3|2
+2026-10-04|5A-WAC|MJI-HLSM|LXX520|06:00|06:00|NIL|90|80
+2026-10-04|5A-ATR|MJI-SEB|LXX340|05:00|04:57|NIL|11|11
+2026-10-04|9H-RUN|MJI-FCO|XZ0356|09:45|09:49|NIL|50|36
+2026-10-04|5A-WAC|MJI-BEN|LXX500|10:30|13:43|23|4|169-CGO
+2026-10-04|5A-ATR|MJI-BEN|LXX504|14:00|15:29|12/-11|10|10
+2026-10-04|9H-RUN|MJI-MLA|DAK0351|16:25|16:00|NIL|35|33
+2026-10-04|5A-WAC|MJI-BEN|LXX502|18:00|19:44|DL63|4|170-CGO
+2026-10-05|5A-WAC|MJI-HLCH|LXX610|05:30|05:26|NIL|55|63
+2026-10-06|5A-ATR|MJI-GHT|LXX340|05:00|04:44|NIL|11|10
+2026-10-06|5A-LEX|HLLM-LIRA|5ALEX|19:00|21:31|DL93|3|3
+2026-10-06|5A-WAC|MJI-WAH|LXX490|06:00|05:51|NIL|94|75
+2026-10-07|5A-WAC|HLLM-HLCH|LXX610|05:30|05:26|NIL|48|46
+2026-10-07|5A-ATR|HLLM-HLLB|LXX500|11:30|10:57|NIL|1|NIL
+2026-10-07|5A-WAC|HLLM-HLRA|LXX537|10:00|09:56|NIL|70|68
+2026-10-07|9H-RUN|MJI-MLA|DAK0351|15:00|14:47|NIL|35|42
+2026-10-08|5A-ATR|MJI-SEB|LXX340|05:00|05:03|NIL|12|11
+2026-10-08|5A-WAC|MJI-GAL|LXX650|05:30|06:11|DL21-85-92|116|86
+2026-10-09|5A-WAC|HLLM-HLMS|LXX900|05:00|05:05|NIL|NIL|NIL
+2026-10-09|9H-RUN|HLLM-FCO|XZ0356|08:30|09:28|DL36|22|23
+2026-10-09|9H-RUN|HLLM-BGY|XZ0353|14:40|15:25|DL93|28|19
+2026-10-10|5A-WAC|MJI-SEB|LXX610|07:00|07:00|NIL|NIL|20
+2026-10-11|5A-WAC|HLLM-HLSM|LXX520|06:00|06:00|NIL|72|54
+2026-10-11|9H-RUN|HLLM-FOC|XZ0356|09:50|10:05|DL36|65|55
+2026-10-13|5A-WAC|HLLM-HLLS|LXX600|07:00|08:10|DL87|18|1
+2026-10-13|5A-LEX|HLLM-HLUB|5A-LEX|05:00|10:26||1|NIL
+2026-10-17|5A-WAC|HLLM-HLLS|LXX600|05:00|05:05|NIL|NIL|NIL
+2026-10-25|5A-LEX|HLLM-HLGT|5ALEX|06:00|06:47|DL93|6|8
+2026-10-25|5A-WAC|HLLM-HLSM|LXX520|06:00|06:14|NIL|95|90
+2026-10-25|9H-RUN|HLLM-FOC|XZ0356|10:00|09:40|NIL|36|33
+2026-10-25|5A-WAC|HLLM-HLGL|LXX650|10:30|12:13|DL64|101|91
+2026-10-26|5A-WAC|HLLM-HLCH|LXX610|05:30|07:10|NIL|51|55
+2026-10-26|5A-WAC|HLLM-HLSD|LXX535|10:00|11:28|DL|47|45
+2026-10-26|9H-RUN|HLLM-BGY|XZ0353|13:00|13:11|NIL|16+INF|6
+2026-10-27|5A-WAC|MJI-GAL|LXX650|06:00|06:02|NIL|77|69
+2026-10-28|5A-WAC|MJI-103|LXX540|07:00|07:04|NIL|49|49
+2026-10-28|5A-ATR|MJI-TIP|ATR|10:30|10:24|NIL|NIL|NIL
+2026-10-29|5A-WAC|HLLM-HLGL|LXX650|05:30|05:25|NIL|93|84
+2026-10-29|5A-ATR|HLLM-HLLS|LXX340|06:00|05:48|NIL|11|11
+2026-10-30|5A-WAC|HLLM-HLRA|LXX537|05:30|05:22|NIL|67|67
+2026-10-30|5A-ATR|HLLM-HLFL|LXX565|05:00|05:33||13|5
+2026-10-30|5A-WAC|HLLM-HLLB|LXX5000|10:00|11:16||4|150CGO
+2026-10-30|5A-WAC|HLLM-HLLB|LXX5003|15:30|17:23||6|150CGO
+2026-11-01|5A-WAC|MJI-SMH|LXX520|06:00|06:16|NIL|95|96
+2026-11-01|5A-ATR|MJI-GAL|LXX340|06:00|06:52||11|NIL
+2026-11-03|5A-WAC|HLLM-HLGL|LXX650|06:00|06:19|NIL|109|86
+2026-11-03|5A-ATR|HLLM-HLUB|LXX340|06:00|05:46|NIL|8|9
+2026-11-03|5A-WAC|HLLM-HLLS|LXX600|10:30|12:42|DL93/DL22|3|125CGO
+2026-10-11|9H-RUN|||||||
+2026-11-03|5A-WAC|HLLM-HLLS|LXX602|15:30||||125CGO`.split("\n").map(l=>{let[date,reg,route,flt,std,atd,dl,pax,bags]=l.split("|");
+  reg=reg.replace(/^5A(?=[A-Z])/,"5A-");dl=dl.replace(/^DL (\d)/,"DL$1");
+  const type=pax==="FERRY"?"FERRY":/CGO|CARGO/.test(bags)?"CARGO":"PAX";
+  const id="h_"+date.replace(/-/g,"")+"_"+(flt||"X")+"_"+(std.replace(":","")||"0");
+  const o={id,type,date,reg,route,flt,std,atd,delay:delayMin(std,atd),dl,pax,bags,createdAt:0};
+  if(HIST_REC[id]!==undefined)o.dlyRec=HIST_REC[id];if(HIST_NOTE[id])o.note=HIST_NOTE[id];return o});
+
 /* ================= طبقة البيانات ================= */
 const DEMO=!FIREBASE_CONFIG.projectId;
 const store={
@@ -342,6 +594,7 @@ const store={
     if(DEMO){
       try{this.list=JSON.parse(localStorage.getItem("flog")||"[]")}catch(e){this.list=[]}
       if(!this.list.length){this.list=SEED.map(x=>({...x}));this.save()}
+      try{if(!localStorage.getItem(HIST_KEY)){const have=new Set(this.list.map(x=>x.id));HIST.forEach(h=>{if(!have.has(h.id))this.list.push({...h})});this.list.forEach(x=>{if(HIST_PATCH[x.id])Object.assign(x,HIST_PATCH[x.id])});localStorage.setItem(HIST_KEY,"1");this.save()}}catch(e){}
       setTimeout(()=>this.emit(),0);return;
     }
     firebase.initializeApp(FIREBASE_CONFIG);
@@ -350,7 +603,13 @@ const store={
     this.db.collection("flights").onSnapshot(s=>{
       if(first&&s.empty){first=false;const b=this.db.batch();SEED.forEach(({id,...d})=>b.set(this.db.collection("flights").doc(id),d));b.commit();return}
       first=false;
-      this.list=s.docs.map(d=>({id:d.id,...d.data()}));this.emit(s.docChanges().filter(c=>c.type==="added").map(c=>c.doc.id));
+      if(!s.docs.some(d=>d.id===HIST_KEY)&&!this._imp){this._imp=1;
+        const col=this.db.collection("flights");let b=this.db.batch(),n=0;const ops=[];
+        HIST.forEach(({id,...d})=>{b.set(col.doc(id),d);if(++n%400===0){ops.push(b.commit());b=this.db.batch()}});
+        Object.entries(HIST_PATCH).forEach(([id,d])=>{if(s.docs.some(x=>x.id===id))b.set(col.doc(id),d,{merge:true})});
+        b.set(col.doc(HIST_KEY),{date:"",flt:"",note:"import done"});ops.push(b.commit());
+        Promise.all(ops).catch(e=>toast("خطأ استيراد الأرشيف: "+e.message));}
+      this.list=s.docs.filter(d=>!d.id.startsWith("_")).map(d=>({id:d.id,...d.data()}));this.emit(s.docChanges().filter(c=>c.type==="added").map(c=>c.doc.id));
     },e=>toast("خطأ اتصال: "+e.message));
   },
   save(){try{localStorage.setItem("flog",JSON.stringify(this.list))}catch(e){}},
@@ -487,7 +746,7 @@ function rememberMine(id){if(!id)return;const m=mine();m[id]=Date.now();
   try{localStorage.setItem("fmine",JSON.stringify(m))}catch(e){}}
 function minsLeft(id){const t=mine()[id];if(!t)return 0;return Math.max(0,Math.ceil(STAFF_EDIT_MIN-(Date.now()-t)/60000))}
 const staffCan=id=>minsLeft(id)>0;
-const isDash=()=>location.hash==="#firas"||location.hash==="#search";
+const isDash=()=>["#firas","#search","#errors"].includes(location.hash);
 const fmtLeft=m=>m>=60?`${Math.floor(m/60)} س ${m%60} د`:`${m} د`;
 function staffHome(){
   const t=store.list.filter(x=>staffCan(x.id)).sort((a,b)=>(mine()[b.id]||0)-(mine()[a.id]||0));
@@ -495,8 +754,8 @@ function staffHome(){
    <button class="big" onclick="startForm()" style="padding:24px;font-size:20px">+ تسجيل رحلة جديدة</button>
    <div style="height:14px"></div><div class="card"><h2>رحلاتك المسجلة</h2>
    <div class="sub">تقدر تعدل أو تحذف الرحلة خلال ساعتين من تسجيلها، وبعدها تختفي من هنا.</div>
-   ${t.length?t.map(x=>`<div class="fc b${delayCls(x.delay)}" onclick="edit('${x.id}')">
-      <div class="r1"><b>${esc(x.flt)}</b><span class="rt">${esc(x.route)}</span><span class="badge ${delayCls(x.delay)}">${delayText(x.delay)}</span></div>
+   ${t.length?t.map(x=>`<div class="fc b${dispCls(x)}" onclick="edit('${x.id}')">
+      <div class="r1"><b>${esc(x.flt)}</b><span class="rt">${esc(x.route)}</span><span class="badge ${dispCls(x)}">${dispDelay(x)}</span></div>
       <div class="r2">${fmtDate(x.date)} · ${esc(x.reg)} · STD ${esc(x.std)}Z → ATD ${esc(x.atd)}Z</div>
       <div class="r3"><span>PAX <b>${esc(x.pax??"—")}</b></span><span>BAGS <b>${esc(x.bags||"—")}</b></span><span class="left">متبقي ${fmtLeft(minsLeft(x.id))}</span></div></div>`).join("")
      :`<div class="empty">لا توجد رحلات قابلة للتعديل</div>`}
@@ -553,7 +812,7 @@ function dash(){
   const g=dashGroups();
   app.innerHTML=topBar("سجل الرحلات — الداشبورد","dash")+`<div class="wrap wide">
    <div class="bar dbar noprint"><select id="ms"><option value="__all">كل الشهور</option>${ms.map(m=>`<option value="${m}" ${m===selMonth?"selected":""}>${mLabel(m)}</option>`).join("")}</select>
-    <span class="sp"></span><span class="upd"><i class="dot"></i>مباشر · ${nowZ()}</span><button class="vt" onclick="toggleView()">${document.body.classList.contains("sheetmode")?"بطاقات":"شكل الشيت"}</button></div>
+    <span class="sp"></span>${badList().length?`<button class="errb" onclick="go('errors')">${badList().length} إدخال يحتاج مراجعة</button>`:""}<span class="upd"><i class="dot"></i>مباشر · ${nowZ()}</span><button class="vt" onclick="toggleView()">${document.body.classList.contains("sheetmode")?"بطاقات":"شكل الشيت"}</button></div>
    <div class="vw-sheet"><div class="pg">${sheetHTML(g,selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),true)}</div></div>
    <div class="vw-cards">${cardsHTML(g)}</div>
    <div class="hint noprint">اضغط على أي رحلة لتعديلها أو حذفها</div></div>`;
@@ -569,7 +828,9 @@ function openMenu(){
   const onSearch=location.hash==="#search";
   d.innerHTML=`<div class="dbg" onclick="closeMenu()"></div><div class="dp">
    <div class="dh"><b>القائمة</b><button onclick="closeMenu()" class="cl">إغلاق</button></div>
-   ${onSearch?`<button onclick="go('firas')">الشيت (الرئيسية)</button>`:`<button onclick="go('search')">البحث والفلترة<small>إحصائيات حسب الطائرة، الوجهة، الموعد...</small></button>`}
+   ${location.hash!=="#firas"?`<button onclick="go('firas')">الشيت (الرئيسية)</button>`:""}
+   ${!onSearch?`<button onclick="go('search')">البحث والفلترة<small>إحصائيات حسب الطائرة، الوجهة، الموعد...</small></button>`:""}
+   ${location.hash!=="#errors"?`<button onclick="go('errors')">أخطاء الإدخالات ${badList().length?`<i class="cnt">${badList().length}</i>`:""}<small>رحلات فيها بيانات ناقصة أو غير متطابقة</small></button>`:""}
    <div class="dsec">حفظ ${onSearch?"نتائج البحث":"الشيت المعروض"}</div>
    <div class="dgrid"><button onclick="doExport('xlsx')">Excel</button><button onclick="doExport('pdf')">PDF</button><button onclick="doExport('png')">صورة</button></div>
    <button class="desk" onclick="closeMenu();setTimeout(()=>print(),200)">طباعة</button>
@@ -591,8 +852,10 @@ function edit(id){
   if(!isDash()&&!staffCan(id)){toast("انتهت مدة التعديل (ساعتين)");staffHome();return}
   const fld=(k,l,t="text")=>`<div><span class="lbl">${l}</span><input class="inp" id="e_${k}" type="${t}" value="${esc(x[k]??"")}"></div>`;
   const m=document.createElement("div");m.className="modal";
-  m.innerHTML=`<div class="card"><h2>تعديل الرحلة ${esc(x.flt)} · ${fmtDate(x.date)}</h2>${isDash()?"":`<div class="sub">متبقي ${fmtLeft(minsLeft(x.id))} للتعديل</div>`}<div class="grid">
+  m.innerHTML=`<div class="card"><h2>تعديل الرحلة ${esc(x.flt)} · ${fmtDate(x.date)}</h2>${isDash()?"":`<div class="sub">متبقي ${fmtLeft(minsLeft(x.id))} للتعديل</div>`}
+   ${isDash()&&issues(x).length?`<div class="isbox">${issues(x).map(i=>`<div>${esc(i.t)}</div>`).join("")}</div>`:""}<div class="grid">
    ${fld("date","التاريخ","date")}${fld("reg","REG")}${fld("route","ROUTE")}${fld("flt","FLT NO")}${fld("std","STD (Z)")}${fld("atd","ATD (Z)")}
+   <div><span class="lbl">DELAY</span><input class="inp" id="e_dly" value="${esc(dispDelay(x))}" placeholder="B.T / ON TIME / 00:20"></div>
    ${fld("dl","DL CODE")}${fld("pax",H10)}${fld("bags",H11)}</div>
    <div class="nav"><button class="nx" id="es">حفظ</button><button class="bk" id="ec">إلغاء</button></div>
    <button class="delb" onclick="del('${x.id}')">حذف الرحلة</button></div>`;
@@ -600,14 +863,65 @@ function edit(id){
   m.querySelector("#ec").onclick=()=>m.remove();
   m.querySelector("#es").onclick=async()=>{
     const u={};["date","reg","route","flt","std","atd","dl","pax","bags"].forEach(k=>{let v=m.querySelector("#e_"+k).value.trim();u[k]=k==="date"?v:(k==="std"||k==="atd")?normT(v):v.toUpperCase()});
-    if(!okT(u.std)||!okT(u.atd)){toast("الوقت لازم يكون 24 ساعة مثل 07:00");return}
+    if(!okT(u.std)||!okT(u.atd)){toast("الوقت لازم يكون 24 ساعة مثل 07:00 — STD و ATD مطلوبين");return}
     if(!isDash()&&!staffCan(id)){toast("انتهت مدة التعديل (ساعتين)");m.remove();staffHome();return}
     if(!await askConfirm("حفظ التعديلات؟",`<b dir="ltr">${esc(u.flt)} · ${esc(u.route)}</b> — ${fmtDate(u.date)}`,"حفظ"))return;
-    u.delay=(u.std!==x.std||u.atd!==x.atd)?delayMin(u.std,u.atd):x.delay; if(u.delay<=0&&!u.dl)u.dl="NIL";
+    u.delay=delayMin(u.std,u.atd);
+    const dv=m.querySelector("#e_dly").value.trim().toUpperCase().replace(/^ONTIME$/,"ON TIME");
+    u.dlyRec=(!dv||dv===delayText(u.delay)||(u.delay<0&&/^B\.?T$/.test(dv))||(u.delay===0&&/^(O\.?T|ON TIME)$/.test(dv)))?null:(hm2m(dv)!=null?pad(Math.floor(hm2m(dv)/60))+":"+pad(hm2m(dv)%60):dv);
+    if(u.dlyRec!=null&&hm2m(u.dlyRec)===Math.max(u.delay??-1,0))u.dlyRec=null;
+    if(x.note)u.note=null;
+    if(u.delay<=0&&!u.dl)u.dl="NIL";
     u.type=u.pax==="FERRY"?"FERRY":u.bags==="CARGO"?"CARGO":"PAX";
     await store.update(id,u);m.remove();toast("تم الحفظ");rerender();
   };
 }
+
+/* ================= أخطاء الإدخالات ================= */
+const isOTtxt=t=>/^(B\.?T|O\.?T|ON TIME|NIL)$/i.test(String(t||"").trim());
+const hm2m=t=>{const q=String(t||"").match(/^(\d{1,2}):(\d{2})$/);return q?(+q[1])*60+(+q[2]):null};
+function dispDelay(x){return x.dlyRec!=null?x.dlyRec:delayText(x.delay)}
+function dispCls(x){if(x.dlyRec==null)return delayCls(x.delay);if(isOTtxt(x.dlyRec))return"g";const m=hm2m(x.dlyRec);return m==null?"":delayCls(m)}
+const noCode=d=>!d||/^(NIL|DL)$/i.test(String(d).trim());
+const ISSUE_T={miss:"بيانات ناقصة",dly:"الديلاي المسجل لا يطابق الأوقات",nocode:"تأخير بدون كود",code:"كود تأخير لرحلة في الموعد",big:"تأخير أكثر من 6 ساعات",dup:"رحلة مكررة",note:"ملاحظة مراجعة"};
+function issues(x){
+  const out=[],ign=x.ok||[],add=(k,t)=>{if(!ign.includes(k))out.push({k,t})};
+  const miss=[["reg","REG"],["route","ROUTE"],["flt","FLT NO"],["std","STD"],["atd","ATD"]].filter(([k])=>!x[k]).map(([,l])=>l);
+  if(miss.length)add("miss","ناقص: "+miss.join("، "));
+  const m=delayMin(x.std,x.atd);
+  if(m!=null){
+    if(x.dlyRec!=null){const r=x.dlyRec,rm=hm2m(r);
+      if(r==="")add("dly",`خانة DELAY فاضية والأوقات تعطي ${delayText(m)}`);
+      else if(isOTtxt(r)){if(m>5)add("dly",`مسجل ${r} والأوقات تعطي تأخير ${delayText(m)}`)}
+      else if(rm==null)add("dly",`قيمة DELAY غير مفهومة "${r}" والأوقات تعطي ${delayText(m)}`);
+      else if(rm!==Math.max(m,0))add("dly",`مسجل ${r} والأوقات تعطي ${delayText(m)}`);
+    }
+    if(m>15&&noCode(x.dl))add("nocode",`تأخير ${delayText(m)} بدون كود تأخير`);
+    if(m<=0&&!noCode(x.dl))add("code",`الرحلة ${delayText(m)} ومسجل لها كود ${x.dl}`);
+    if(m>360)add("big",`تأخير ${delayText(m)} — تأكد من الأوقات`);
+  }
+  if(x.flt&&store.list.some(y=>y.id!==x.id&&y.date===x.date&&y.flt===x.flt&&y.std===x.std))add("dup","نفس الرحلة مسجلة مرتين بنفس التاريخ والموعد");
+  if(x.note)add("note",x.note);
+  return out;
+}
+const badList=()=>sorted(store.list).filter(x=>issues(x).length);
+let errFilter="all";
+function errorsPage(){
+  const all=badList(),cnt={};all.forEach(x=>issues(x).forEach(i=>cnt[i.k]=(cnt[i.k]||0)+1));
+  const list=errFilter==="all"?all:all.filter(x=>issues(x).some(i=>i.k===errFilter));
+  app.innerHTML=topBar("أخطاء الإدخالات","dash")+`<div class="wrap wide">
+   <div class="card"><h2>${all.length?`${all.length} رحلة تحتاج مراجعة`:"لا توجد أخطاء"}</h2>
+    <div class="sub">اضغط على الرحلة لتعديلها. بعد التصحيح تختفي من هنا. ولو الخطأ مقصود اضغط "تجاهل".</div>
+    <div class="regs efl"><button class="${errFilter==="all"?"on":""}" onclick="errFilter='all';errorsPage()">الكل (${all.length})</button>
+    ${Object.keys(ISSUE_T).filter(k=>cnt[k]).map(k=>`<button class="${errFilter===k?"on":""}" onclick="errFilter='${k}';errorsPage()">${ISSUE_T[k]} (${cnt[k]})</button>`).join("")}</div></div>
+   ${list.map(x=>`<div class="fc er" onclick="edit('${x.id}')">
+     <div class="r1"><b>${esc(x.flt||"—")}</b><span class="rt">${esc(x.route||"")}</span><span class="badge ${dispCls(x)}">${esc(dispDelay(x)||"—")}</span></div>
+     <div class="r2">${fmtDate(x.date)} · ${esc(x.reg||"—")} · STD ${esc(x.std||"—")}Z → ATD ${esc(x.atd||"—")}Z · DL ${esc(x.dl||"—")} · PAX ${esc(x.pax??"—")} · BAGS ${esc(x.bags??"—")}</div>
+     ${issues(x).map(i=>`<div class="iss"><span>${esc(i.t)}</span><button onclick="event.stopPropagation();ignoreIssue('${x.id}','${i.k}')">تجاهل</button></div>`).join("")}</div>`).join("")||`<div class="empty card">كل الإدخالات سليمة</div>`}</div>`;
+}
+async function ignoreIssue(id,k){const x=store.list.find(f=>f.id===id);if(!x)return;
+  if(!await askConfirm("تجاهل الخطأ؟",`${esc(ISSUE_T[k])} — <b dir="ltr">${esc(x.flt)}</b> ${fmtDate(x.date)}`,"تجاهل"))return;
+  await store.update(id,{ok:[...(x.ok||[]),k]});toast("تم");rerender()}
 
 /* ================= شكل الشيت (نفس الـ Excel) ================= */
 function sheetHTML(groups,label,clickable){
@@ -618,8 +932,8 @@ function sheetHTML(groups,label,clickable){
   <tr class="hd"><td>#</td><td>DATE</td><td>REG</td><td>ROUTE</td><td>FLT NO</td><td>STD (Z)</td><td>ATD (Z)</td><td>DELAY</td><td>DL CODE</td><td>${esc(H10)}</td><td>${esc(H11)}</td></tr>`;
   for(const {m,rows} of groups){
     h+=`<tr class="mb"><td colspan="11">${MONTHS[m.split("-")[1]-1]} &nbsp;${m.split("-")[0]}</td></tr>`;
-    h+=rows.map((x,i)=>`<tr class="${i%2?"z":""} ${newIds.has(x.id)?"new":""} ${clickable?"ck":""}" ${clickable?`onclick="edit('${x.id}')"`:""}><td class="n">${i+1}</td><td>${fmtDate(x.date)}</td><td>${esc(x.reg)}</td><td>${esc(x.route)}</td><td class="f">${esc(x.flt)}</td>
-      <td>${esc(x.std)}</td><td>${esc(x.atd)}</td><td class="${delayCls(x.delay)}">${delayText(x.delay)}</td><td>${esc(x.dl||"")}</td><td>${esc(x.pax??"")}</td><td>${esc(x.bags??"")}</td></tr>`).join("");
+    h+=rows.map((x,i)=>`<tr class="${i%2?"z":""} ${newIds.has(x.id)?"new":""} ${clickable?"ck":""}" ${clickable?`onclick="edit('${x.id}')"`:""}><td class="n ${clickable&&issues(x).length?"bad":""}" ${clickable&&issues(x).length?`title="${esc(issues(x).map(i=>i.t).join(" | "))}"`:""}>${i+1}</td><td>${fmtDate(x.date)}</td><td>${esc(x.reg)}</td><td>${esc(x.route)}</td><td class="f">${esc(x.flt)}</td>
+      <td>${esc(x.std)}</td><td>${esc(x.atd)}</td><td class="${dispCls(x)}">${dispDelay(x)}</td><td>${esc(x.dl||"")}</td><td>${esc(x.pax??"")}</td><td>${esc(x.bags??"")}</td></tr>`).join("");
     if(!rows.length)h+=Array(5).fill(`<tr>${"<td></td>".repeat(11)}</tr>`).join("");
     const dl=rows.filter(x=>x.delay>0),on=rows.length?Math.round((rows.length-dl.length)/rows.length*100):0;
     h+=`<tr class="sm"><td colspan="11">Flights ${rows.length} &nbsp;·&nbsp; On-time ${on}% &nbsp;·&nbsp; Delayed ${dl.length} &nbsp;·&nbsp; PAX ${rows.reduce((a,x)=>a+paxN(x),0)}</td></tr><tr class="gap"><td colspan="11"></td></tr>`;
@@ -632,8 +946,8 @@ function cardsHTML(groups){
   return groups.map(({m,rows})=>{
     const on=rows.filter(x=>x.delay<=0).length;
     return `<div class="mh"><b>${mLabel(m)}</b><span>${rows.length} رحلة${rows.length?` · ${Math.round(on/rows.length*100)}% في الموعد`:""}</span></div>`+
-    (rows.length?rows.slice().reverse().map(x=>`<div class="fc b${delayCls(x.delay)} ${newIds.has(x.id)?"new":""}" onclick="edit('${x.id}')">
-      <div class="r1"><b>${esc(x.flt)}</b><span class="rt">${esc(x.route)}</span><span class="badge ${delayCls(x.delay)}">${delayText(x.delay)}</span></div>
+    (rows.length?rows.slice().reverse().map(x=>`<div class="fc b${dispCls(x)} ${newIds.has(x.id)?"new":""} ${isDash()&&issues(x).length?"hasbad":""}" onclick="edit('${x.id}')">
+      <div class="r1"><b>${esc(x.flt)}</b><span class="rt">${esc(x.route)}</span><span class="badge ${dispCls(x)}">${dispDelay(x)}</span></div>
       <div class="r2">${fmtDate(x.date)} · ${esc(x.reg)} · STD ${esc(x.std)}Z → ATD ${esc(x.atd)}Z</div>
       <div class="r3">${x.dl&&x.dl!=="NIL"?`<span class="dl">${esc(x.dl)}</span>`:""}<span>PAX <b>${esc(x.pax??"—")}</b></span><span>BAGS <b>${esc(x.bags||"—")}</b></span></div></div>`).join("")
       :`<div class="empty">لا توجد رحلات</div>`);
@@ -761,12 +1075,12 @@ async function excelBlob(groups,label){
   for(const {m,rows} of groups){
     const mb=merged(rn++,MONTHS[m.split("-")[1]-1]+"  "+m.split("-")[0],{name:"Calibri",size:18,bold:true,color:{argb:"FFFFFFFF"}},"FF1F3F8F",32);box(mb,true,true);
     rows.forEach((x,i)=>{
-      const r=ws.getRow(rn++);r.values=[null,i+1,fmtDate(x.date),x.reg,x.route,x.flt,x.std,x.atd,delayText(x.delay),x.dl||"",x.pax??"",x.bags??""];r.height=26;
+      const r=ws.getRow(rn++);r.values=[null,i+1,fmtDate(x.date),x.reg,x.route,x.flt,x.std,x.atd,dispDelay(x),x.dl||"",x.pax??"",x.bags??""];r.height=26;
       const zebra=i%2?"FFF4F7FC":"FFFFFFFF";
       cellsOf(r).forEach(c=>{c.font={name:"Calibri",size:13};c.fill=fill(zebra);c.alignment={horizontal:"center",vertical:"middle"}});
       r.getCell(C0).font={name:"Calibri",size:12,bold:true,color:{argb:"FF6B7590"}};
       r.getCell(C0+4).font={name:"Calibri",size:13,bold:true};
-      const k=delayCls(x.delay);if(k){const d=r.getCell(C0+7);d.fill=fill(COL[k][0]);d.font={name:"Calibri",size:13,bold:true,color:{argb:COL[k][1]}}}
+      const k=dispCls(x);if(k){const d=r.getCell(C0+7);d.fill=fill(COL[k][0]);d.font={name:"Calibri",size:13,bold:true,color:{argb:COL[k][1]}}}
       box(r,false,i===rows.length-1);
     });
     const dl=rows.filter(x=>x.delay>0),on=rows.length?Math.round((rows.length-dl.length)/rows.length*100):0;
@@ -842,12 +1156,12 @@ async function pdfBlob(cv){
 
 
 /* ================= التوجيه ================= */
-function rerender(){if(!location.hash){if(staffOK())staffHome();return}if(location.hash==="#firas")dash();else if(location.hash==="#search"){const res=$("#res");if(res)res.innerHTML=resultsHTML()}}
+function rerender(){if(!location.hash){if(staffOK())staffHome();return}if(location.hash==="#firas")dash();else if(location.hash==="#search"){const res=$("#res");if(res)res.innerHTML=resultsHTML()}else if(location.hash==="#errors")errorsPage()}
 function route(){closeMenu();const h=location.hash;
-  if(h==="#firas")dashGate(dash);else if(h==="#search")dashGate(searchPage);else staffGate(staffHome);scrollTo(0,0)}
+  if(h==="#firas")dashGate(dash);else if(h==="#search")dashGate(searchPage);else if(h==="#errors")dashGate(errorsPage);else staffGate(staffHome);scrollTo(0,0)}
 store.on(ids=>{
   ids.forEach(i=>newIds.add(i));
-  if((location.hash==="#firas"||location.hash==="#search")&&authed()){if(!document.querySelector(".modal"))rerender()}
+  if(isDash()&&authed()){if(!document.querySelector(".modal"))rerender()}
   else if(!location.hash&&staffOK()&&!app.querySelector(".prog")&&!app.querySelector(".ok"))staffHome();
 });
 window.addEventListener("hashchange",route);
