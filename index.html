@@ -183,6 +183,7 @@ button,select,input{touch-action:manipulation}
  .modal{align-items:flex-end;padding:0}.modal .card{border-radius:20px 20px 0 0;max-height:92vh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
  .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 }
+.hintb{background:#f3f6fb;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;color:var(--ink)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
 </style>
@@ -230,7 +231,7 @@ function delayMin(std,atd){
   const[a,b]=std.split(":").map(Number),[c,d]=atd.split(":").map(Number);
   let m=(c*60+d)-(a*60+b); if(m<-720)m+=1440; if(m>720)m-=1440; return m;
 }
-const delayText=m=>m==null?"":m<=0?"B.T":pad(Math.floor(m/60))+":"+pad(m%60);
+const delayText=m=>m==null?"":m<0?"B.T":m===0?"ON TIME":pad(Math.floor(m/60))+":"+pad(m%60);
 const delayCls=m=>m==null?"":m<=0?"g":m<=DELAY_RED_AFTER?"y":"r";
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 const ss={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};   // يتذكر الدخول على نفس الجهاز
@@ -310,46 +311,60 @@ const sorted=l=>[...l].sort((a,b)=>(a.date+a.std).localeCompare(b.date+b.std));
 /* ================= شاشة الموظف ================= */
 let F={}, step=0;
 const STEPS=[
- {k:"type",q:"نوع الرحلة؟",
-  html:()=>chips([["PAX","ركاب"],["CARGO","شحن"],["FERRY","فيري"]],"type",true),
-  ok:()=>!!F.type||"اختار نوع الرحلة"},
  {k:"date",q:"تاريخ الرحلة؟",
   html:()=>`<input class="inp" type="date" id="v" value="${F.date||today()}">`,
   read:()=>F.date=$("#v").value, ok:()=>!!F.date||"دخل التاريخ"},
- {k:"reg",q:"الطائرة (REG)؟",
-  html:()=>chips(REGS.map(r=>[r]),"reg")+other("reg",REGS,"طائرة أخرى"),
+ {k:"reg",q:"تسجيل الطائرة (REG)؟",
+  html:()=>chips(REGS.map(r=>[r]),"reg",true)+other("reg",REGS,"طائرة أخرى"),
   read:()=>readOther("reg"), ok:()=>!!F.reg||"اختار الطائرة"},
- {k:"route",q:"المسار (ROUTE)؟",
-  html:()=>chips(ROUTES.map(r=>[r]),"route")+other("route",ROUTES,"مسار آخر مثل MJI-TUN"),
-  read:()=>readOther("route"), ok:()=>!!F.route||"اختار المسار"},
+ {k:"route",q:"الوجهة — من وين لوين؟",
+  html:()=>chips(ROUTES.map(r=>[r]),"route",true)+other("route",ROUTES,"مسار آخر مثل MJI-TUN"),
+  read:()=>readOther("route"), ok:()=>!!F.route||"اختار الوجهة"},
  {k:"flt",q:"رقم الرحلة (FLT NO)؟",
   html:()=>`<input class="inp" id="v" list="fl" placeholder="LXX540" value="${esc(F.flt||"")}" autocapitalize="characters"><datalist id="fl">${FLTS.map(x=>`<option value="${x}">`).join("")}</datalist>`,
   read:()=>F.flt=$("#v").value.trim().toUpperCase(), ok:()=>!!F.flt||"دخل رقم الرحلة"},
- {k:"std",q:"الوقت المجدول STD (Zulu)؟",
+ {k:"std",q:"موعد الإقلاع STD (Zulu)؟",
   html:()=>`<div class="zt">الآن ${nowZ()}</div>${tIn(F.std)}`,
   read:()=>F.std=normT($("#v").value), ok:()=>okT(F.std)||"دخل STD بصيغة 24 ساعة مثل 0700 أو 07:00"},
- {k:"atd",q:"وقت الإقلاع الفعلي ATD (Zulu)؟",
+ {k:"atd",q:"الإقلاع الفعلي ATD (Zulu)؟",
   html:()=>`<div class="zt">الآن ${nowZ()}</div>${tIn(F.atd,true)}<div class="chips" style="margin-top:10px"><button class="chip" onclick="$('#v').value=nowZ().slice(0,5);liveDelay()">الآن<small>${nowZ()}</small></button></div><div class="live" id="ld">${delayBadge(F.std,F.atd)}</div>`,
-  read:()=>F.atd=normT($("#v").value), ok:()=>okT(F.atd)||"دخل ATD بصيغة 24 ساعة مثل 1245 أو 12:45"},
- {k:"dl",q:"كود التأخير؟",skip:()=>delayMin(F.std,F.atd)<=0,
-  html:()=>`<div class="live" style="margin:-6px 0 14px">${delayBadge(F.std,F.atd)}</div>`+chips(DL_CODES,"dl")+other("dl",DL_CODES.map(x=>x[0]),"كود آخر مثل DL89"),
+  read:()=>{const t=normT($("#v").value);if(t!==F.atd){F.atd=t;delete F.dmode}}, ok:()=>okT(F.atd)||"دخل ATD بصيغة 24 ساعة مثل 1245 أو 12:45"},
+ {k:"delay",q:"الديلاي — كم تأخرت الرحلة؟",
+  pre:()=>{if(F.dmode)return;const m=delayMin(F.std,F.atd);if(m>0){F.dmode="DELAY";F.dtime=pad(Math.floor(m/60))+":"+pad(m%60)}else F.dmode=m===0?"ONTIME":"BT"},
+  html:()=>{const m=delayMin(F.std,F.atd);
+   return `<div class="hintb">حسب STD ${F.std}Z و ATD ${F.atd}Z: <b>${m>0?"تأخير "+delayText(m):m===0?"في الموعد بالضبط":"قبل الموعد بـ "+(-m)+" دقيقة"}</b></div>
+   <div class="chips">${chipBtn2("ONTIME","ON TIME","في الموعد")}${chipBtn2("BT","B.T","قبل الموعد")}</div>
+   <span class="lbl">أو اكتب مدة التأخير (ساعات:دقائق)</span>
+   <input class="inp" id="v" type="text" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" value="${F.dmode==="DELAY"?F.dtime||"":""}" oninput="fmtT(this);document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'))" style="font-size:30px;letter-spacing:2px">`},
+  read:()=>{const v=$("#v").value;if(v){F.dtime=normT(v);F.dmode="DELAY"}},
+  ok:()=>{if(F.dmode!=="DELAY")return !!F.dmode||"اختار ON TIME أو B.T أو اكتب مدة التأخير";
+   if(!okT(F.dtime))return"اكتب المدة بصيغة ساعات:دقائق مثل 00:53";if(F.dtime==="00:00")return"المدة 00:00 — اختار ON TIME";return true}},
+ {k:"dl",q:"كود التأخير؟",skip:()=>F.dmode!=="DELAY",
+  html:()=>`<div class="live" style="margin:-6px 0 14px"><span class="badge ${delayCls(dMin())}">${F.dtime}</span></div>`+chips(DL_CODES,"dl",true)+other("dl",DL_CODES.map(x=>x[0]),"كود آخر مثل DL89"),
   read:()=>readOther("dl"), ok:()=>!!F.dl||"اختار كود التأخير"},
- {k:"pax",q:"عدد الركاب (PAX)؟",skip:()=>F.type==="FERRY",
-  html:()=>`<div class="row2"><div><span class="lbl">بالغين + أطفال</span><input class="inp" type="number" inputmode="numeric" id="v" value="${F.paxN??""}"></div>
-  <div><span class="lbl">رضّع INF</span><input class="inp" type="number" inputmode="numeric" id="v2" value="${F.inf??""}" placeholder="0"></div></div>`,
-  read:()=>{F.paxN=$("#v").value;F.inf=$("#v2").value}, ok:()=>F.paxN!==""||"دخل عدد الركاب"},
- {k:"bags",q:"عدد الحقائب (BAGS)؟",skip:()=>F.type==="FERRY",
-  html:()=>`<input class="inp" type="number" inputmode="numeric" id="v" value="${F.bags??""}"><div class="chips" style="margin-top:10px">${chipBtn("NIL","bags","لا يوجد")}${chipBtn("CARGO","bags","شحن")}</div>`,
-  read:()=>{const v=$("#v").value;if(v!=="")F.bags=v}, ok:()=>(F.bags!==undefined&&F.bags!=="")||"دخل العدد أو اختار NIL / CARGO"},
+ {k:"pax",q:"عدد الركاب؟",
+  html:()=>`<div class="chips">${chipBtn2("PAX","PAX","رحلة ركاب","paxmode")}${chipBtn2("FERRY","FERRY","بدون ركاب","paxmode")}</div>
+   ${F.paxmode==="FERRY"?`<div class="hintb">رحلة FERRY — يتسجل PAX: FERRY</div>`:`<div class="row2"><div><span class="lbl">بالغين + أطفال</span><input class="inp" type="number" inputmode="numeric" id="v" value="${F.paxN??""}"></div>
+   <div><span class="lbl">رضّع INF</span><input class="inp" type="number" inputmode="numeric" id="v2" value="${F.inf??""}" placeholder="0"></div></div>`}`,
+  read:()=>{if(F.paxmode!=="FERRY"&&$("#v")){F.paxN=$("#v").value;F.inf=$("#v2").value}},
+  ok:()=>F.paxmode==="FERRY"||(F.paxN!==undefined&&F.paxN!=="")||"دخل عدد الركاب أو اختار FERRY"},
+ {k:"bags",q:"عدد الحقائب (BAGS)؟",
+  html:()=>`<input class="inp" type="number" inputmode="numeric" id="v" value="${/^\d+$/.test(F.bags||"")?F.bags:""}"><div class="chips" style="margin-top:10px">${chipBtn("CARGO","bags","شحن")}${chipBtn("NIL","bags","لا يوجد")}</div>`,
+  read:()=>{const v=$("#v").value;if(v!=="")F.bags=v}, ok:()=>(F.bags!==undefined&&F.bags!=="")||"دخل عدد الحقائب أو اختار CARGO / NIL"},
  {k:"review",q:"راجع البيانات وأرسل",html:()=>review(),last:true}
 ];
+function chipBtn2(val,label,sub,key="dmode"){return `<button class="chip ${F[key]===val?"on":""}" onclick="pick2('${key}','${val}')">${label}<small>${sub}</small></button>`}
+function pick2(k,v){F[k]=v;
+  if(k==="dmode"){delete F.dtime;delete F.dl;const i=$("#v");if(i)i.value="";next();return}
+  if(k==="paxmode"){if(v==="FERRY"){if(!F.bags)F.bags="NIL";next();return}}
+  renderStep()}
+function dMin(){if(F.dmode==="ONTIME")return 0;if(F.dmode==="BT")return -1;const[h,m]=(F.dtime||"0:0").split(":").map(Number);return h*60+m}
 
 function chipBtn(val,key,sub,auto){return `<button class="chip ${F[key]===val?"on":""}" onclick="pick('${key}','${esc(val)}',${!!auto})">${esc(val)}${sub?`<small>${esc(sub)}</small>`:""}</button>`}
 function chips(arr,key,auto){return `<div class="chips">${arr.map(([v,s])=>chipBtn(v,key,s,auto)).join("")}</div>`}
 function other(key,known,ph){const v=F[key]&&!known.includes(F[key])?F[key]:"";return `<input class="inp" id="o_${key}" placeholder="${ph}" value="${esc(v)}" style="font-size:16px">`}
 function readOther(key){const o=$("#o_"+key);if(o&&o.value.trim())F[key]=o.value.trim().toUpperCase()}
-function pick(k,v,auto){F[k]=v;const o=$("#o_"+k);if(o)o.value="";if(k==="bags"){const i=$("#v");if(i)i.value=""}
-  if(k==="type"){if(v==="FERRY"){F.pax="FERRY";F.bags="NIL"}else if(v==="CARGO"){F.bags="CARGO";if(F.pax==="FERRY")F.pax=""}else{if(F.bags==="CARGO")delete F.bags}}
+function pick(k,v,auto){F[k]=v;const o=$("#o_"+k);if(o)o.value="";if(k==="bags"){const i=$("#v");if(i)i.value="";next();return}
   auto?next():renderStep()}
 function delayBadge(s,a){const m=delayMin(s,a);if(m==null)return"";return `<span class="badge ${delayCls(m)}">${delayText(m)}</span> <span style="font-size:13px;color:var(--mut)">${m<0?"أقلعت قبل الموعد بـ "+(-m)+" دقيقة":m===0?"في الموعد بالضبط":"تأخير "+m+" دقيقة"}</span>`}
 function liveDelay(){const t=normT($("#v").value);$("#ld").innerHTML=okT(t)?delayBadge(F.std,t):""}
@@ -360,10 +375,11 @@ function normT(v){const d=String(v||"").replace(/\D/g,"");if(d.length===3)return
 const okT=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 
 function finalize(){
-  const m=delayMin(F.std,F.atd);
-  if(m<=0)F.dl="NIL";
-  if(F.type!=="FERRY"){const n=parseInt(F.paxN||0,10),i=parseInt(F.inf||0,10);F.pax=i>0?n+"+"+pad(i)+"INF":String(n)}
-  return {type:F.type,date:F.date,reg:F.reg,route:F.route,flt:F.flt,std:F.std,atd:F.atd,delay:m,dl:F.dl,pax:F.pax,bags:F.bags};
+  const m=dMin();
+  if(F.dmode!=="DELAY")F.dl="NIL";
+  if(F.paxmode==="FERRY")F.pax="FERRY";else{const n=parseInt(F.paxN||0,10),i=parseInt(F.inf||0,10);F.pax=i>0?n+"+"+pad(i)+"INF":String(n)}
+  const type=F.pax==="FERRY"?"FERRY":F.bags==="CARGO"?"CARGO":"PAX";
+  return {type,date:F.date,reg:F.reg,route:F.route,flt:F.flt,std:F.std,atd:F.atd,delay:m,dl:F.dl,pax:F.pax,bags:F.bags};
 }
 function review(){
   const r=finalize(),m=r.delay;
@@ -376,12 +392,12 @@ function review(){
 }
 function renderStep(){
   while(STEPS[step].skip&&STEPS[step].skip())step++;
-  const s=STEPS[step],vis=STEPS.filter(x=>!(x.skip&&x.skip())),idx=vis.indexOf(s)+1;
+  const s=STEPS[step];s.pre&&s.pre();const vis=STEPS.filter(x=>!(x.skip&&x.skip())),idx=vis.indexOf(s)+1;
   app.innerHTML=topBar("تسجيل رحلة","staff")+`<div class="wrap"><div class="card">
    <div class="prog"><i style="width:${idx/vis.length*100}%"></i></div>
    <div class="qn">سؤال ${idx} من ${vis.length}</div><div class="q">${s.q}</div>${s.html()}
    <div class="err" id="err"></div>
-   <div class="nav">${s.last?`<button class="nx" id="send" onclick="send()">✓ إرسال</button>`:(s.k==="type"?"":`<button class="nx" onclick="next()">التالي</button>`)}
+   <div class="nav">${s.last?`<button class="nx" id="send" onclick="send()">✓ إرسال</button>`:`<button class="nx" onclick="next()">التالي</button>`}
    <button class="bk" onclick="back()">${step===0?"إلغاء":"رجوع"}</button></div></div></div>`;
   const v=$("#v");if(v&&!v.value&&v.type!=="date")v.focus();
   if(v)v.addEventListener("keydown",e=>{if(e.key==="Enter")next()});
@@ -397,7 +413,7 @@ async function send(){
     <button class="big ghost" onclick="staffHome()">الرئيسية</button></div>`;
   }catch(e){b.disabled=false;b.textContent="✓ إرسال";$("#err").textContent="فشل الإرسال: "+e.message}
 }
-function startForm(){F={date:today()};step=0;renderStep()}
+function startForm(){F={date:today(),paxmode:"PAX"};step=0;renderStep()}
 function staffHome(){
   const t=sorted(store.list.filter(x=>x.date===today()));
   app.innerHTML=topBar("سجل الرحلات","staff")+`<div class="wrap">
@@ -408,7 +424,7 @@ function staffHome(){
    </div></div>`;
 }
 
-/* ================= داشبورد فراس ================= */
+/* ================= الداشبورد ================= */
 let selMonth="__all", newIds=new Set();
 function topBar(title,mode){
   const right=mode==="staff"?`<button class="lnk" onclick="location.hash='firas'">الداشبورد</button>`
@@ -421,7 +437,7 @@ function topBar(title,mode){
 function authed(){return ss.get("fpin")===DASH_HASH}
 function dashGate(next){
   if(authed())return next();
-  app.innerHTML=topBar("داشبورد فراس","gate")+`<div class="pin card"><div class="q">أدخل رقم الدخول</div>
+  app.innerHTML=topBar("الداشبورد","gate")+`<div class="pin card"><div class="q">أدخل رقم الدخول</div>
   <input class="inp" id="p" type="password" inputmode="numeric" maxlength="8"><div class="err" id="err"></div>
   <button class="big" style="margin-top:10px" id="pb">دخول</button></div>`;
   const go=async()=>{if(await sha($("#p").value.trim())===DASH_HASH){ss.set("fpin",DASH_HASH);next()}else $("#err").textContent="رقم غير صحيح"};
@@ -442,7 +458,7 @@ function dashGroups(){return selMonth==="__all"?groupsFor(store.list,sheetMonths
 function dash(){
   const ms=monthsAvail();if(selMonth!=="__all"&&!ms.includes(selMonth))selMonth="__all";
   const g=dashGroups();
-  app.innerHTML=topBar("سجل الرحلات — داشبورد فراس","dash")+`<div class="wrap wide">
+  app.innerHTML=topBar("سجل الرحلات — الداشبورد","dash")+`<div class="wrap wide">
    <div class="bar noprint"><select id="ms"><option value="__all">كل الشهور</option>${ms.map(m=>`<option value="${m}" ${m===selMonth?"selected":""}>${mLabel(m)}</option>`).join("")}</select>
     <span class="sp"></span><span class="upd">● مباشر · ${nowZ()}</span><button class="vt" onclick="toggleView()">⇄ ${document.body.classList.contains("sheetmode")?"بطاقات":"شكل الشيت"}</button></div>
    <div class="vw-sheet"><div class="pg">${sheetHTML(g,selMonth==="__all"?"ALL MONTHS":mLabel(selMonth),true)}</div></div>
@@ -486,7 +502,8 @@ function edit(id){
   m.querySelector("#es").onclick=async()=>{
     const u={};["date","reg","route","flt","std","atd","dl","pax","bags"].forEach(k=>{let v=m.querySelector("#e_"+k).value.trim();u[k]=k==="date"?v:(k==="std"||k==="atd")?normT(v):v.toUpperCase()});
     if(!okT(u.std)||!okT(u.atd)){toast("الوقت لازم يكون 24 ساعة مثل 07:00");return}
-    u.delay=delayMin(u.std,u.atd); if(u.delay<=0&&!u.dl)u.dl="NIL";
+    u.delay=(u.std!==x.std||u.atd!==x.atd)?delayMin(u.std,u.atd):x.delay; if(u.delay<=0&&!u.dl)u.dl="NIL";
+    u.type=u.pax==="FERRY"?"FERRY":u.bags==="CARGO"?"CARGO":"PAX";
     await store.update(id,u);m.remove();toast("تم الحفظ");rerender();
   };
 }
