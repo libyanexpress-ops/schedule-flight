@@ -929,9 +929,10 @@ function sheetHTML(groups,label,clickable){
   let h=`<table class="xs"><colgroup>${[46,110,86,100,92,82,82,82,86,100,86].map(w=>`<col style="width:${w}px">`).join("")}</colgroup>
   <tr class="ti"><td colspan="11">LIBYAN EXPRESS &nbsp;·&nbsp; FLIGHT OPERATIONS DATA SHEET</td></tr>
   <tr class="su"><td colspan="11">${esc(label)} &nbsp;·&nbsp; ${total} FLIGHTS &nbsp;·&nbsp; ${fmtDate(today())} ${nowZ()} &nbsp;·&nbsp; All times UTC (Z)</td></tr>
-  <tr class="hd"><td>#</td><td>DATE</td><td>REG</td><td>ROUTE</td><td>FLT NO</td><td>STD (Z)</td><td>ATD (Z)</td><td>DELAY</td><td>DL CODE</td><td>${esc(H10)}</td><td>${esc(H11)}</td></tr>`;
+`;
+  const HD=`<tr class="hd"><td>#</td><td>DATE</td><td>REG</td><td>ROUTE</td><td>FLT NO</td><td>STD (Z)</td><td>ATD (Z)</td><td>DELAY</td><td>DL CODE</td><td>${esc(H10)}</td><td>${esc(H11)}</td></tr>`;
   for(const {m,rows} of groups){
-    h+=`<tr class="mb"><td colspan="11">${MONTHS[m.split("-")[1]-1]} &nbsp;${m.split("-")[0]}</td></tr>`;
+    h+=`<tr class="mb"><td colspan="11">${MONTHS[m.split("-")[1]-1]} &nbsp;${m.split("-")[0]}</td></tr>`+HD;
     h+=rows.map((x,i)=>`<tr class="${i%2?"z":""} ${newIds.has(x.id)?"new":""} ${clickable?"ck":""}" ${clickable?`onclick="edit('${x.id}')"`:""}><td class="n ${clickable&&issues(x).length?"bad":""}" ${clickable&&issues(x).length?`title="${esc(issues(x).map(i=>i.t).join(" | "))}"`:""}>${i+1}</td><td>${fmtDate(x.date)}</td><td>${esc(x.reg)}</td><td>${esc(x.route)}</td><td class="f">${esc(x.flt)}</td>
       <td>${esc(x.std)}</td><td>${esc(x.atd)}</td><td class="${dispCls(x)}">${dispDelay(x)}</td><td>${esc(x.dl||"")}</td><td>${esc(x.pax??"")}</td><td>${esc(x.bags??"")}</td></tr>`).join("");
     if(!rows.length)h+=Array(5).fill(`<tr>${"<td></td>".repeat(11)}</tr>`).join("");
@@ -1049,9 +1050,9 @@ const EXCEL_LEFT_MARGIN = 55;   // عرض العمود الفارغ على ال�
 async function excelBlob(groups,label){
   if(typeof ExcelJS==="undefined")await loadScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
   const wb=new ExcelJS.Workbook();wb.creator="Libyan Express";
-  const ws=wb.addWorksheet("Flights",{views:[{state:"frozen",xSplit:0,ySplit:5,showGridLines:false,zoomScale:100}],
+  const ws=wb.addWorksheet("Flights",{views:[{state:"frozen",xSplit:0,ySplit:3,showGridLines:false,zoomScale:100}],
     pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,
-      margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2},printTitlesRow:"5:5"}});
+      margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
   const W=[6,14,11,13,12,11,11,11,11,13,11], C0=2, CN=C0+W.length-1;
   ws.getColumn(1).width=EXCEL_LEFT_MARGIN;
   W.forEach((w,i)=>ws.getColumn(C0+i).width=w);
@@ -1069,11 +1070,12 @@ async function excelBlob(groups,label){
   const sub=merged(3,`${label}   ·   ${total} FLIGHTS   ·   Exported ${fmtDate(today())} ${nowZ()}   ·   All times UTC (Z)`,
     {name:"Calibri",size:11,italic:true,color:{argb:"FF1F3F8F"}},"FFDCE6F7",22);box(sub,false,false);
   ws.getRow(4).height=6;
-  const hdr=ws.getRow(5);hdr.values=[null,"#","DATE","REG","ROUTE","FLT NO","STD (Z)","ATD (Z)","DELAY","DL CODE",H10,H11];hdr.height=30;
-  cellsOf(hdr).forEach(c=>{c.font={name:"Calibri",size:12,bold:true,color:{argb:"FFFFFFFF"}};c.fill=fill("FF2F55A4");c.alignment={horizontal:"center",vertical:"middle"}});box(hdr,true,true);
-  let rn=6;
+  const header=rn=>{const hdr=ws.getRow(rn);hdr.values=[null,"#","DATE","REG","ROUTE","FLT NO","STD (Z)","ATD (Z)","DELAY","DL CODE",H10,H11];hdr.height=30;
+    cellsOf(hdr).forEach(c=>{c.font={name:"Calibri",size:12,bold:true,color:{argb:"FFFFFFFF"}};c.fill=fill("FF2F55A4");c.alignment={horizontal:"center",vertical:"middle"}});box(hdr,true,true)};
+  let rn=5;
   for(const {m,rows} of groups){
     const mb=merged(rn++,MONTHS[m.split("-")[1]-1]+"  "+m.split("-")[0],{name:"Calibri",size:18,bold:true,color:{argb:"FFFFFFFF"}},"FF1F3F8F",32);box(mb,true,true);
+    header(rn++);
     rows.forEach((x,i)=>{
       const r=ws.getRow(rn++);r.values=[null,i+1,fmtDate(x.date),x.reg,x.route,x.flt,x.std,x.atd,dispDelay(x),x.dl||"",x.pax??"",x.bags??""];r.height=26;
       const zebra=i%2?"FFF4F7FC":"FFFFFFFF";
