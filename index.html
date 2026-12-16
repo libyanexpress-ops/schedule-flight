@@ -177,7 +177,7 @@ button,select,input{touch-action:manipulation}
  .wrap{padding:12px}.top{padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}.top h1{font-size:15px}
  .bar select,.bar button,.fg input,.fg select,.grid .inp{font-size:16px}
  .q{font-size:20px}.chip{font-size:16px;padding:13px 6px}
- .card .nav{position:sticky;bottom:0;background:#fff;margin:14px -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 18px 18px;box-shadow:0 -4px 12px rgba(0,0,0,.05)}
+ .card .nav{position:sticky;bottom:0;background:#fff;margin:14px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 18px 18px;box-shadow:0 -4px 12px rgba(0,0,0,.05)}
  .kpi b{font-size:22px}.brks{grid-template-columns:1fr}
  .modal{align-items:flex-end;padding:0}.modal .card{border-radius:20px 20px 0 0;max-height:92vh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
  .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -199,11 +199,14 @@ button,select,input{touch-action:manipulation}
 .hide{display:none!important}
 
 /* ===== شكل تطبيق — صناديق متناسقة ===== */
-html,body{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent;overflow-x:hidden;max-width:100vw}
+.card,.fg label,.row2>div{min-width:0}
+.inp,.fg input,.fg select{max-width:100%;min-width:0}
 *{-webkit-user-select:none;user-select:none}input,textarea,.xs td,.fc{-webkit-user-select:text;user-select:text}
 .inp,.fg input,.fg select,.bar select,.grid .inp{-webkit-appearance:none;appearance:none;height:54px;min-height:54px;border:1.5px solid var(--line);border-radius:14px;background-color:#fff;font-size:17px;font-weight:700;color:var(--ink);font-family:inherit;text-align:center;padding:0 14px;width:100%;box-shadow:0 1px 2px rgba(20,40,90,.04)}
 .inp:focus,.fg input:focus,.fg select:focus,.bar select:focus{outline:0;border-color:var(--blue2);box-shadow:0 0 0 3px rgba(47,91,196,.15)}
-input[type=date]{display:flex;align-items:center;justify-content:center;line-height:52px}
+input[type=date]{display:block;width:100%;min-width:0;max-width:100%;line-height:52px;text-align:center;-webkit-appearance:none;appearance:none}
+input[type=date]::-webkit-date-and-time-value{text-align:center;width:100%}
 input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
 input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7590' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:34px!important}
