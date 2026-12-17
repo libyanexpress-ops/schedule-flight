@@ -208,7 +208,7 @@ button,select,input{touch-action:manipulation}
 .mvtcard{width:100%;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(20,40,90,.08);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:12px;text-align:right;font-family:inherit;color:var(--ink);border-right:5px solid #2fb344}
 .mvtcard b{background:#e7f6ec;color:#1b7a3a;border-radius:12px;padding:12px 14px;font-size:18px;letter-spacing:1px;direction:ltr}
 .mvtcard span{font-size:17px;font-weight:800}.mvtcard small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:2px}
-pre.mvt{direction:ltr;text-align:left;background:#0f1a33;color:#e6edff;border-radius:14px;padding:16px;font-size:15px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:text;user-select:text}
+pre.mvt{direction:ltr;text-align:left;overflow-wrap:anywhere;word-break:break-all;font-size:14px!important;background:#0f1a33;color:#e6edff;border-radius:14px;padding:16px;font-size:15px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:text;user-select:text}
 .big.wa{background:#1fa855}
 .logbox{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
 .logbox h2{font-size:16px}.lgrow{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;margin-bottom:4px}.lgrow span{font-weight:700;color:var(--mut);font-size:13px}
@@ -760,23 +760,35 @@ function mvReadOther(key){const o=$("#o_"+key);if(o&&o.value.trim())MV[key]=o.va
 function mvPick(k,v,auto){MV[k]=v;const o=$("#o_"+k);if(o)o.value="";if(k==="bags"){const i=$("#v");if(i)i.value=""}
   if(k==="paxMode"&&v==="FERRY"&&!MV.bags)MV.bags="NIL";
   if(k==="dlyMode"&&v==="NONE"){delete MV.dly;delete MV.dlc}
+  if(k==="psmMode"&&v==="NIL"){delete MV.psm;const i=$("#v");if(i)i.value=""}
   auto?mvNext():mvRender()}
 const MSTEPS=[
  {k:"kind",q:"نوع الرحلة؟",html:()=>`<div class="chips">${mvChip("DOM","kind","رحلة داخلية")}${mvChip("INT","kind","رحلة دولية")}</div>`,
-  ok:()=>MV.kind==="DOM"||(MV.kind==="INT"?"الموفمنت الدولي قريباً — اختار داخلية":"اختار نوع الرحلة")},
+  ok:()=>!!MV.kind||"اختار نوع الرحلة"},
  {k:"date",q:"تاريخ الرحلة؟",html:()=>`<input class="inp" type="date" id="v" value="${MV.date||today()}">`,read:()=>MV.date=$("#v").value,ok:()=>!!MV.date||"دخل التاريخ"},
  {k:"reg",q:"تسجيل الطائرة؟",html:()=>`<div class="chips">${REGS.map(r=>mvChip(r,"reg")).join("")}</div>`+mvOther("reg",REGS,"طائرة أخرى"),read:()=>mvReadOther("reg"),ok:()=>!!MV.reg||"اختار الطائرة"},
  {k:"flt",q:"رقم الرحلة؟",html:()=>`<input class="inp" id="v" list="fl" placeholder="LXX535" value="${esc(MV.flt||"")}" autocapitalize="characters"><datalist id="fl">${FLTS.map(x=>`<option value="${x}">`).join("")}</datalist>`,
   read:()=>MV.flt=$("#v").value.trim().toUpperCase(),ok:()=>!!MV.flt||"دخل رقم الرحلة"},
  {k:"dep",q:"محطة المغادرة؟",html:()=>`<div class="chips">${DEP_ST.map(r=>mvChip(r,"dep")).join("")}</div>`+mvOther("dep",DEP_ST,"محطة أخرى (IATA)"),read:()=>mvReadOther("dep"),ok:()=>!!MV.dep||"اختار محطة المغادرة"},
- {k:"arr",q:"محطة الوصول؟",html:()=>`<div class="chips">${ARR_ICAO.map(r=>mvChip(r,"arr")).join("")}</div>`+mvOther("arr",ARR_ICAO,"محطة أخرى (ICAO)"),read:()=>mvReadOther("arr"),ok:()=>!!MV.arr||"اختار محطة الوصول"},
- {k:"pax",q:"عدد الركاب؟",html:()=>`<div class="chips">${mvChip("PAX","paxMode","ركاب",false)}${mvChip("FERRY","paxMode","فيري فلايت",true)}${mvChip("VIP","paxMode","رحلة VIP",false)}</div>
+ {k:"arr",only:"DOM",q:"محطة الوصول؟",html:()=>`<div class="chips">${ARR_ICAO.map(r=>mvChip(r,"arr")).join("")}</div>`+mvOther("arr",ARR_ICAO,"محطة أخرى (ICAO)"),read:()=>mvReadOther("arr"),ok:()=>!!MV.arr||"اختار محطة الوصول"},
+ {k:"arrI",only:"INT",q:"محطة الوصول؟",html:()=>`<div class="chips">${ARR_INT.map(r=>mvChip(r,"arr")).join("")}</div>`+mvOther("arr",ARR_INT,"محطة أخرى (IATA) مثل CAI"),read:()=>mvReadOther("arr"),ok:()=>!!MV.arr||"اختار محطة الوصول"},
+ {k:"cfg",only:"INT",q:"الكراسي والطاقم؟",pre:()=>{const c=acCfg(MV.reg);if(MV.seats==null)MV.seats=c.y;if(MV.ck==null)MV.ck=c.ck;if(MV.cb==null)MV.cb=c.cb},
+  html:()=>`<div class="hintb">تتحفظ لطائرة ${esc(MV.reg)} وتجي جاهزة المرة الجاية</div><span class="lbl">عدد الكراسي (Y)</span><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.seats??""}" placeholder="168">
+   <div class="row2"><div><span class="lbl">كابتن (Cockpit)</span><input class="inp" type="number" inputmode="numeric" id="v2" value="${MV.ck??""}"></div><div><span class="lbl">مضيفين (Cabin)</span><input class="inp" type="number" inputmode="numeric" id="v3" value="${MV.cb??""}"></div></div>`,
+  read:()=>{MV.seats=$("#v").value;MV.ck=$("#v2").value;MV.cb=$("#v3").value},ok:()=>{if(!MV.seats||MV.ck===""||MV.cb==="")return"دخل الكراسي والطاقم";saveCfg(MV.reg,{y:MV.seats,ck:MV.ck,cb:MV.cb});return true}},
+ {k:"paxI",only:"INT",q:"عدد الركاب؟",html:()=>`<div class="row2"><div><span class="lbl">رجال (M)</span><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.m??""}"></div><div><span class="lbl">نساء (F)</span><input class="inp" type="number" inputmode="numeric" id="v2" value="${MV.f??""}" placeholder="0"></div></div>
+   <div class="row2"><div><span class="lbl">أطفال (C)</span><input class="inp" type="number" inputmode="numeric" id="v3" value="${MV.c??""}" placeholder="0"></div><div><span class="lbl">رضع (I)</span><input class="inp" type="number" inputmode="numeric" id="v4" value="${MV.i??""}" placeholder="0"></div></div><div class="live" id="pt"></div>`,
+  read:()=>{MV.m=$("#v").value;MV.f=$("#v2").value;MV.c=$("#v3").value;MV.i=$("#v4").value},
+  ok:()=>{if(MV.m==="")return"دخل عدد الرجال (0 لو ما فيش)";const t=paxTot();if(MV.seats&&t>+MV.seats)return`الركاب ${t} أكثر من الكراسي ${MV.seats}`;return true}},
+ {k:"cls",only:"INT",q:"كم راكب بزنس؟",html:()=>`<div class="hintb">مجموع الركاب ${paxTot()} — السياحي يتحسب وحده</div><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.biz??""}" placeholder="0"><div class="live" id="ct"></div>`,
+  read:()=>MV.biz=$("#v").value||"0",ok:()=>(+MV.biz<=paxTot())||"البزنس أكثر من مجموع الركاب"},
+ {k:"pax",only:"DOM",q:"عدد الركاب؟",html:()=>`<div class="chips">${mvChip("PAX","paxMode","ركاب",false)}${mvChip("FERRY","paxMode","فيري فلايت",true)}${mvChip("VIP","paxMode","رحلة VIP",false)}</div>
    ${MV.paxMode==="FERRY"?`<div class="hintb">رحلة فيري — يتكتب في الموفمنت: FERRY FLIGHT</div>`:MV.paxMode==="VIP"?`<span class="lbl">عدد ركاب VIP</span><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.vip??""}">`:
    `<div class="row2"><div><span class="lbl">بالغين</span><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.ad??""}"></div>
    <div><span class="lbl">أطفال</span><input class="inp" type="number" inputmode="numeric" id="v2" value="${MV.ch??""}" placeholder="0"></div></div><div class="live" id="pt"></div>`}`,
   read:()=>{if(MV.paxMode==="VIP"&&$("#v"))MV.vip=$("#v").value;else if(MV.paxMode==="PAX"&&$("#v")){MV.ad=$("#v").value;MV.ch=$("#v2").value}},
   ok:()=>MV.paxMode==="FERRY"||(MV.paxMode==="VIP"&&MV.vip!==""&&MV.vip!=null)||(MV.paxMode==="PAX"&&MV.ad!==""&&MV.ad!=null)||(MV.paxMode==="VIP"?"دخل عدد ركاب VIP":"دخل عدد البالغين")},
- {k:"bags",q:"عدد الحقائب؟",html:()=>`<div class="hintb">ما تظهرش في الموفمنت الداخلي — تنحفظ في سجل الرحلات</div><input class="inp" type="number" inputmode="numeric" id="v" value="${/^\d+$/.test(MV.bags||"")?MV.bags:""}">
+ {k:"bags",only:"DOM",q:"عدد الحقائب؟",html:()=>`<div class="hintb">ما تظهرش في الموفمنت الداخلي — تنحفظ في سجل الرحلات</div><input class="inp" type="number" inputmode="numeric" id="v" value="${/^\d+$/.test(MV.bags||"")?MV.bags:""}">
    <div class="chips" style="margin-top:10px">${mvChip("CARGO","bags","شحن")}${mvChip("NIL","bags","لا يوجد")}</div>`,
   read:()=>{const v=$("#v").value;if(v!=="")MV.bags=v},ok:()=>(MV.bags!==undefined&&MV.bags!=="")||"دخل عدد الحقائب أو اختار CARGO / NIL"},
  {k:"off",q:"ستارت موف (Off-block) Z؟",html:()=>`<div class="zt">الآن ${nowZ()}</div>${tIn(MV.off)}<div class="chips" style="margin-top:10px"><button class="chip" onclick="$('#v').value=nowZ().slice(0,5)">الآن<small>${nowZ()}</small></button></div>`,
@@ -792,10 +804,43 @@ const MSTEPS=[
  {k:"tko",q:"وقت الإقلاع (Airborne) Z؟",html:()=>`<div class="zt">الآن ${nowZ()}</div>${tIn(MV.tko,false).replace('oninput="fmtT(this)"','oninput="fmtT(this);mvLiveEA()"')}
    <div class="chips" style="margin-top:10px"><button class="chip" onclick="$('#v').value=nowZ().slice(0,5);mvLiveEA()">الآن<small>${nowZ()}</small></button></div><div class="live" id="ea">${MV.tko&&MV.eet?eaBadge(MV.tko):""}</div>`,
   read:()=>MV.tko=normT($("#v").value),ok:()=>okT(MV.tko)||"دخل وقت الإقلاع مثل 0618"},
- {k:"out",q:"رسالة الموفمنت جاهزة",last:true,html:()=>`<pre class="mvt" id="mvtTxt">${esc(mvtText())}</pre>
+ {k:"holds",only:"INT",q:"الوزن في العنابر (كيلو)؟",html:()=>`<div class="hintb">خلي العنبر فاضي لو ما فيه شي (NIL)</div><div class="row2">${[1,2,3,4].map(h=>`<div><span class="lbl">عنبر ${h}</span><input class="inp" type="number" inputmode="numeric" id="h${h}" value="${MV["h"+h]??""}" placeholder="NIL"></div>`).join("")}</div><div class="live" id="ht"></div>`,
+  read:()=>[1,2,3,4].forEach(h=>MV["h"+h]=$("#h"+h).value),ok:()=>true},
+ {k:"dist",only:"INT",q:"توزيع الحمولة (كيلو)؟",html:()=>`<div class="hintb">مجموع العنابر T${holdTot()} — لازم الأربعة يساووه</div><div class="row2">${[["b","حقائب (B)"],["cg","شحن (C)"],["eic","معدات (EIC)"],["ml","بريد (M)"]].map(([k,l])=>`<div><span class="lbl">${l}</span><input class="inp" type="number" inputmode="numeric" id="d_${k}" value="${MV[k]??""}" placeholder="NIL"></div>`).join("")}</div><div class="live" id="dt"></div>`,
+  read:()=>["b","cg","eic","ml"].forEach(k=>MV[k]=$("#d_"+k).value),ok:()=>{const s=["b","cg","eic","ml"].reduce((a,k)=>a+(+MV[k]||0),0);return s===holdTot()||`المجموع ${s} ما يساويش مجموع العنابر T${holdTot()}`}},
+ {k:"pcs",only:"INT",q:"عدد قطع الحقائب وملاحظة؟",html:()=>`<span class="lbl">عدد قطع الحقائب</span><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.pcs??""}">
+   <span class="lbl">ملاحظة SI (اختياري)</span><input class="inp" id="v2" value="${esc(MV.si||"")}" placeholder="FKT/CREW BAGS IN H2" style="font-size:16px;text-transform:uppercase">`,
+  read:()=>{MV.pcs=$("#v").value;MV.si=$("#v2").value.trim().toUpperCase()},ok:()=>MV.pcs!==""||"دخل عدد القطع (0 لو ما فيش)"},
+ {k:"psm",only:"INT",q:"ركاب خدمات خاصة (PSM)؟",html:()=>`<div class="chips">${mvChip("NIL","psmMode","ما فيش")}</div><span class="lbl">أو اكتبهم، كل سطر لوحده (مثلاً 2WCHR)</span>
+   <textarea class="inp" id="v" style="height:110px;font-size:16px;text-align:left;text-transform:uppercase;padding:10px" oninput="document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'))">${esc(MV.psm||"")}</textarea>`,
+  read:()=>{const v=$("#v").value.trim().toUpperCase();if(v){MV.psm=v;MV.psmMode="TXT"}},ok:()=>!!MV.psmMode||"اختار ما فيش أو اكتب الخدمات"},
+ {k:"out",q:"رسالة الموفمنت جاهزة",last:true,html:()=>`<pre class="mvt" id="mvtTxt">${esc(mvMsg())}</pre>
    <div class="row2" style="margin-top:12px"><button class="big" onclick="mvCopy()">نسخ</button><button class="big wa" onclick="mvWA()">واتساب</button></div>
    <div class="logbox" id="logbox">${mvLogHTML()}</div>`}
 ];
+const ARR_INT=["FCO","MLA","BGY","IST","TUN","CAI","ALG","AMM"];
+function acCfg(reg){let s={};try{s=JSON.parse(localStorage.getItem("acfg")||"{}")}catch(e){}
+  return s[reg]||({"9H-RUN":{y:168,ck:2,cb:4}}[reg])||{y:"",ck:2,cb:4}}
+function saveCfg(reg,c){try{const s=JSON.parse(localStorage.getItem("acfg")||"{}");s[reg]=c;localStorage.setItem("acfg",JSON.stringify(s))}catch(e){}}
+const N=v=>parseInt(v||0,10)||0;
+const paxTot=()=>N(MV.m)+N(MV.f)+N(MV.c);
+const holdTot=()=>[1,2,3,4].reduce((a,h)=>a+N(MV["h"+h]),0);
+const kg=v=>N(v)?String(N(v)):"NIL";
+function mvtIntText(){
+  const d=new Date(MV.date+"T00:00:00Z"),day=pad(d.getUTCDate()),reg=MV.reg.replace(/-/g,"");
+  const t=paxTot(),inf=N(MV.i),biz=N(MV.biz);
+  const L=["MVT",`${MV.flt}/${day}.${reg}.${MV.dep}`,`AD${hhmm(MV.off)}/${hhmm(MV.tko)} EA${hhmm(addT(MV.tko,MV.eet))}.${MV.arr}`];
+  if(MV.dlyMode==="DLY")L.push(`${MV.dlc}/${hhmm(MV.dly)}`);
+  L.push(`PX${t}${inf?"+"+pad(inf)+"INF":""}`,"","","LDM",`${MV.flt}/${day}.${reg}.Y${N(MV.seats)}.${N(MV.ck)}/${N(MV.cb)}`,
+   `-${MV.arr}.${N(MV.m)}/${pad(N(MV.f))}/${pad(N(MV.c))}/${pad(inf)}.T${holdTot()}.${[1,2,3,4].map(h=>h+"/"+kg(MV["h"+h])).join(".")}.PAX${pad(biz)}/${pad(t-biz)}.PAD/00/0`,
+   `SI.${MV.arr}.B/${kg(MV.b)}.C/${kg(MV.cg)}.EIC/${kg(MV.eic)}.M/${kg(MV.ml)}.NBR.BAG.${N(MV.pcs)}YC`);
+  if(MV.si)L.push("SI:"+MV.si);
+  L.push("","","PSM",`${MV.flt}/${day}.${MON3[d.getUTCMonth()]} ${MV.dep} PART01`);
+  if(MV.psmMode==="TXT")MV.psm.split("\n").map(x=>x.trim()).filter(Boolean).forEach((x,i)=>L.push(i?x:`-${MV.arr} ${x}`));else L.push(`-${MV.arr} NIL`);
+  L.push("ENDPSM","","","B REGARDS",`${MV.dep} OPS`);
+  return L.map(x=>x?`*${x}*`:x).join("\n");
+}
+const mvMsg=()=>MV.kind==="INT"?mvtIntText():mvtText();
 function eaBadge(t){return `<span class="badge g">EA ${addT(t,MV.eet)}Z</span> <span style="font-size:13px;color:var(--mut)">وصول متوقع ${esc(MV.arr)}</span>`}
 function mvLiveEA(){const t=normT($("#v").value);$("#ea").innerHTML=okT(t)?eaBadge(t):""}
 function mvtText(){
@@ -805,14 +850,14 @@ function mvtText(){
   if(MV.dlyMode==="DLY")L.push(`${MV.dlc}/${hhmm(MV.dly)}`);
   L.push(MV.paxMode==="FERRY"?"*FERRY FLIGHT*":MV.paxMode==="VIP"?`*PAX ${pad(parseInt(MV.vip||0,10)||0)}VIP*`:`*PAX ${pax}*`,"","*B REGARDS*",`*${MV.dep} OPS*`);return L.join("\n");
 }
-async function mvCopy(){const t=mvtText();try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();toast("تم النسخ")}}
-function mvWA(){location.href="https://wa.me/?text="+encodeURIComponent(mvtText())}
+async function mvCopy(){const t=mvMsg();try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();toast("تم النسخ")}}
+function mvWA(){location.href="https://wa.me/?text="+encodeURIComponent(mvMsg())}
 
 /* ---------- ربط الموفمنت بسجل الرحلات ---------- */
 function mvSTD(){if(MV.std)return MV.std;if(MV.dlyMode==="DLY"){const[a,b]=MV.off.split(":").map(Number),d=hm2m(MV.dly);const m=((a*60+b-d)%1440+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}return MV.off}
 function mvRec(){
-  const std=mvSTD(),pax=MV.paxMode==="FERRY"?"FERRY":MV.paxMode==="VIP"?pad(parseInt(MV.vip||0,10)||0)+"VIP":String((parseInt(MV.ad||0,10)||0)+(parseInt(MV.ch||0,10)||0));
-  const bags=MV.bags,type=pax==="FERRY"?"FERRY":bags==="CARGO"?"CARGO":"PAX";
+  const std=mvSTD(),pax=MV.kind==="INT"?(paxTot()+(N(MV.i)?"+"+pad(N(MV.i))+"INF":"")):MV.paxMode==="FERRY"?"FERRY":MV.paxMode==="VIP"?pad(parseInt(MV.vip||0,10)||0)+"VIP":String((parseInt(MV.ad||0,10)||0)+(parseInt(MV.ch||0,10)||0));
+  const bags=MV.kind==="INT"?String(N(MV.pcs)):MV.bags,type=pax==="FERRY"?"FERRY":bags==="CARGO"?"CARGO":"PAX";
   const r={type,date:MV.date,reg:MV.reg,route:MV.dep+"-"+MV.arr,flt:MV.flt,std,atd:MV.off,delay:delayMin(std,MV.off),dl:MV.dlyMode==="DLY"?MV.dlc:"NIL",pax,bags,src:"MVT"};
   if(MV.dlyMode==="DLY"&&hm2m(MV.dly)!==Math.max(r.delay,0))r.dlyRec=MV.dly;
   return r}
@@ -835,19 +880,24 @@ async function mvLog(){
 }
 function mvStart(){MV={date:today(),dep:"MJI",paxMode:"PAX"};mstep=0;mvRender()}
 function mvRender(){
-  while(MSTEPS[mstep].skip&&MSTEPS[mstep].skip())mstep++;
-  const s=MSTEPS[mstep],vis=MSTEPS.filter(x=>!(x.skip&&x.skip())),idx=vis.indexOf(s)+1;
-  app.innerHTML=topBar("MVT — موفمنت داخلي","staff")+`<div class="wrap"><div class="card">
+  while(mvSkip(MSTEPS[mstep]))mstep++;
+  const s=MSTEPS[mstep];s.pre&&s.pre();const vis=MSTEPS.filter(x=>!mvSkip(x)),idx=vis.indexOf(s)+1;
+  app.innerHTML=topBar(MV.kind==="INT"?"MVT — موفمنت دولي":MV.kind==="DOM"?"MVT — موفمنت داخلي":"MVT — موفمنت","staff")+`<div class="wrap"><div class="card">
    <div class="prog"><i style="width:${idx/vis.length*100}%"></i></div>
    <div class="qn">${s.last?"":`سؤال ${idx} من ${vis.length-1}`}</div><div class="q">${s.q}</div>${s.html()}
    <div class="err" id="err"></div>
    <div class="nav">${s.last?`<button class="nx" onclick="mvStart()">موفمنت جديد</button>`:(s.k==="kind"?"":`<button class="nx" onclick="mvNext()">التالي</button>`)}
    <button class="bk" onclick="mvBack()">${mstep===0?"إلغاء":"رجوع"}</button></div></div></div>`;
   const v=$("#v");if(v)v.addEventListener("keydown",e=>{if(e.key==="Enter")mvNext()});
+  if(s.k==="paxI"){const u=()=>{const t=["#v","#v2","#v3"].reduce((a,q)=>a+N($(q).value),0),i=N($("#v4").value);$("#pt").innerHTML=`<span class="badge g">PX${t}${i?"+"+pad(i)+"INF":""}</span> <span style="font-size:13px;color:var(--mut)">${t}/${MV.seats||"—"} كرسي</span>`};["#v","#v2","#v3","#v4"].forEach(q=>$(q).oninput=u);u()}
+  if(s.k==="cls"){const u=()=>{const b=N($("#v").value);$("#ct").innerHTML=`<span class="badge g">PAX${pad(b)}/${pad(paxTot()-b)}</span>`};$("#v").oninput=u;u()}
+  if(s.k==="holds"){const u=()=>{const t=[1,2,3,4].reduce((a,h)=>a+N($("#h"+h).value),0);$("#ht").innerHTML=`<span class="badge g">T${t}</span>`};[1,2,3,4].forEach(h=>$("#h"+h).oninput=u);u()}
+  if(s.k==="dist"){const u=()=>{const t=["b","cg","eic","ml"].reduce((a,k)=>a+N($("#d_"+k).value),0),ok=t===holdTot();$("#dt").innerHTML=`<span class="badge ${ok?"g":"r"}">${t} / T${holdTot()}</span>`};["b","cg","eic","ml"].forEach(k=>$("#d_"+k).oninput=u);u()}
   if(s.k==="pax"&&MV.paxMode==="PAX"){const u=()=>{$("#pt").innerHTML=`<span class="badge g">PAX ${(parseInt($("#v").value||0,10)||0)+(parseInt($("#v2").value||0,10)||0)}</span>`};$("#v").oninput=u;$("#v2").oninput=u;u()}
 }
 function mvNext(){const s=MSTEPS[mstep];s.read&&s.read();const ok=s.ok?s.ok():true;if(ok!==true){$("#err").textContent=ok;return}mstep++;mvRender()}
-function mvBack(){const s=MSTEPS[mstep];s.read&&s.read();if(mstep===0){staffHome();return}mstep--;while(mstep>0&&MSTEPS[mstep].skip&&MSTEPS[mstep].skip())mstep--;mvRender()}
+function mvBack(){const s=MSTEPS[mstep];s.read&&s.read();if(mstep===0){staffHome();return}mstep--;while(mstep>0&&mvSkip(MSTEPS[mstep]))mstep--;mvRender()}
+function mvSkip(s){return (s.only&&MV.kind&&s.only!==MV.kind)||(s.skip&&s.skip())}
 
 /* ---------- رحلات الموظف: تعديل/حذف خلال ساعتين من التسجيل ---------- */
 const STAFF_EDIT_MIN = 120;   // مدة السماح للموظف بالدقائق
