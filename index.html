@@ -205,6 +205,15 @@ button,select,input{touch-action:manipulation}
 .errb{background:#c62828!important;color:#fff!important;border:0}
 .regs.efl{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:10px}.efl button{white-space:nowrap;height:38px!important;padding:0 12px!important;width:auto}
 .dp .cnt{font-style:normal;background:#c62828;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-right:6px}
+.mvtcard{width:100%;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(20,40,90,.08);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:12px;text-align:right;font-family:inherit;color:var(--ink);border-right:5px solid #2fb344}
+.mvtcard b{background:#e7f6ec;color:#1b7a3a;border-radius:12px;padding:12px 14px;font-size:18px;letter-spacing:1px;direction:ltr}
+.mvtcard span{font-size:17px;font-weight:800}.mvtcard small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:2px}
+pre.mvt{direction:ltr;text-align:left;background:#0f1a33;color:#e6edff;border-radius:14px;padding:16px;font-size:15px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:text;user-select:text}
+.big.wa{background:#1fa855}
+.logbox{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.logbox h2{font-size:16px}.lgrow{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;margin-bottom:4px}.lgrow span{font-weight:700;color:var(--mut);font-size:13px}
+.lgrow .inp{height:46px;min-height:46px;font-size:20px}
+.lgdone{background:#e7f6ec;color:#1b7a3a;border-radius:12px;padding:14px;text-align:center;font-weight:800}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16213a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:30}
 .hide{display:none!important}
 
@@ -738,6 +747,108 @@ async function send(){
   }catch(e){b.disabled=false;b.textContent="إرسال";$("#err").textContent="فشل الإرسال: "+e.message}
 }
 function startForm(){F={date:today(),paxmode:"PAX"};step=0;renderStep()}
+/* ================= MVT — تجهيز رسالة الموفمنت ================= */
+const ARR_ICAO=["HLLB","HLLS","HLMS","HLGL","HLGT","HLSD","HLRA","HLWA","HLZG","HLCH","HLMB","HLSM","HLUB","HLLM"];
+const DEP_ST=["MJI","BEN","SEB","MRA"];
+const MON3=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+let MV={},mstep=0;
+const hhmm=t=>String(t||"").replace(":","");
+function addT(t,d){const[a,b]=t.split(":").map(Number),[c,e]=d.split(":").map(Number);const m=(a*60+b+c*60+e)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}
+function mvChip(val,key,sub,auto=true){return `<button class="chip ${MV[key]===val?"on":""}" onclick="mvPick('${key}','${esc(val)}',${auto})">${esc(val)}${sub?`<small>${esc(sub)}</small>`:""}</button>`}
+function mvOther(key,known,ph){const v=MV[key]&&!known.includes(MV[key])?MV[key]:"";return `<input class="inp" id="o_${key}" placeholder="${ph}" value="${esc(v)}" style="font-size:16px;margin-top:4px">`}
+function mvReadOther(key){const o=$("#o_"+key);if(o&&o.value.trim())MV[key]=o.value.trim().toUpperCase()}
+function mvPick(k,v,auto){MV[k]=v;const o=$("#o_"+k);if(o)o.value="";if(k==="bags"){const i=$("#v");if(i)i.value=""}
+  if(k==="paxMode"&&v==="FERRY"&&!MV.bags)MV.bags="NIL";
+  if(k==="dlyMode"&&v==="NONE"){delete MV.dly;delete MV.dlc}
+  auto?mvNext():mvRender()}
+const MSTEPS=[
+ {k:"kind",q:"نوع الرحلة؟",html:()=>`<div class="chips">${mvChip("DOM","kind","رحلة داخلية")}${mvChip("INT","kind","رحلة دولية")}</div>`,
+  ok:()=>MV.kind==="DOM"||(MV.kind==="INT"?"الموفمنت الدولي قريباً — اختار داخلية":"اختار نوع الرحلة")},
+ {k:"date",q:"تاريخ الرحلة؟",html:()=>`<input class="inp" type="date" id="v" value="${MV.date||today()}">`,read:()=>MV.date=$("#v").value,ok:()=>!!MV.date||"دخل التاريخ"},
+ {k:"reg",q:"تسجيل الطائرة؟",html:()=>`<div class="chips">${REGS.map(r=>mvChip(r,"reg")).join("")}</div>`+mvOther("reg",REGS,"طائرة أخرى"),read:()=>mvReadOther("reg"),ok:()=>!!MV.reg||"اختار الطائرة"},
+ {k:"flt",q:"رقم الرحلة؟",html:()=>`<input class="inp" id="v" list="fl" placeholder="LXX535" value="${esc(MV.flt||"")}" autocapitalize="characters"><datalist id="fl">${FLTS.map(x=>`<option value="${x}">`).join("")}</datalist>`,
+  read:()=>MV.flt=$("#v").value.trim().toUpperCase(),ok:()=>!!MV.flt||"دخل رقم الرحلة"},
+ {k:"dep",q:"محطة المغادرة؟",html:()=>`<div class="chips">${DEP_ST.map(r=>mvChip(r,"dep")).join("")}</div>`+mvOther("dep",DEP_ST,"محطة أخرى (IATA)"),read:()=>mvReadOther("dep"),ok:()=>!!MV.dep||"اختار محطة المغادرة"},
+ {k:"arr",q:"محطة الوصول؟",html:()=>`<div class="chips">${ARR_ICAO.map(r=>mvChip(r,"arr")).join("")}</div>`+mvOther("arr",ARR_ICAO,"محطة أخرى (ICAO)"),read:()=>mvReadOther("arr"),ok:()=>!!MV.arr||"اختار محطة الوصول"},
+ {k:"pax",q:"عدد الركاب؟",html:()=>`<div class="chips">${mvChip("PAX","paxMode","ركاب",false)}${mvChip("FERRY","paxMode","فيري فلايت",true)}${mvChip("VIP","paxMode","رحلة VIP",false)}</div>
+   ${MV.paxMode==="FERRY"?`<div class="hintb">رحلة فيري — يتكتب في الموفمنت: FERRY FLIGHT</div>`:MV.paxMode==="VIP"?`<span class="lbl">عدد ركاب VIP</span><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.vip??""}">`:
+   `<div class="row2"><div><span class="lbl">بالغين</span><input class="inp" type="number" inputmode="numeric" id="v" value="${MV.ad??""}"></div>
+   <div><span class="lbl">أطفال</span><input class="inp" type="number" inputmode="numeric" id="v2" value="${MV.ch??""}" placeholder="0"></div></div><div class="live" id="pt"></div>`}`,
+  read:()=>{if(MV.paxMode==="VIP"&&$("#v"))MV.vip=$("#v").value;else if(MV.paxMode==="PAX"&&$("#v")){MV.ad=$("#v").value;MV.ch=$("#v2").value}},
+  ok:()=>MV.paxMode==="FERRY"||(MV.paxMode==="VIP"&&MV.vip!==""&&MV.vip!=null)||(MV.paxMode==="PAX"&&MV.ad!==""&&MV.ad!=null)||(MV.paxMode==="VIP"?"دخل عدد ركاب VIP":"دخل عدد البالغين")},
+ {k:"bags",q:"عدد الحقائب؟",html:()=>`<div class="hintb">ما تظهرش في الموفمنت الداخلي — تنحفظ في سجل الرحلات</div><input class="inp" type="number" inputmode="numeric" id="v" value="${/^\d+$/.test(MV.bags||"")?MV.bags:""}">
+   <div class="chips" style="margin-top:10px">${mvChip("CARGO","bags","شحن")}${mvChip("NIL","bags","لا يوجد")}</div>`,
+  read:()=>{const v=$("#v").value;if(v!=="")MV.bags=v},ok:()=>(MV.bags!==undefined&&MV.bags!=="")||"دخل عدد الحقائب أو اختار CARGO / NIL"},
+ {k:"off",q:"ستارت موف (Off-block) Z؟",html:()=>`<div class="zt">الآن ${nowZ()}</div>${tIn(MV.off)}<div class="chips" style="margin-top:10px"><button class="chip" onclick="$('#v').value=nowZ().slice(0,5)">الآن<small>${nowZ()}</small></button></div>`,
+  read:()=>MV.off=normT($("#v").value),ok:()=>okT(MV.off)||"دخل الوقت مثل 0610"},
+ {k:"dly",q:"فيه ديلاي؟",html:()=>`<div class="chips">${mvChip("NONE","dlyMode","بدون ديلاي")}</div><span class="lbl">أو اكتب مدة الديلاي (ساعات:دقائق)</span>
+   <input class="inp" id="v" type="text" inputmode="numeric" maxlength="5" placeholder="00:10" value="${MV.dly||""}" oninput="fmtT(this);document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'))" style="font-size:30px">`,
+  read:()=>{const v=$("#v").value;if(v){MV.dly=normT(v);MV.dlyMode="DLY"}},
+  ok:()=>MV.dlyMode==="NONE"||(okT(MV.dly)&&MV.dly!=="00:00")||"اختار بدون ديلاي أو اكتب المدة مثل 0010"},
+ {k:"dlc",q:"كود الديلاي؟",skip:()=>MV.dlyMode!=="DLY",html:()=>`<div class="chips">${DL_CODES.map(([c,s])=>mvChip(c,"dlc",s)).join("")}</div>`+mvOther("dlc",DL_CODES.map(x=>x[0]),"كود آخر مثل DL89"),
+  read:()=>mvReadOther("dlc"),ok:()=>!!MV.dlc||"اختار كود الديلاي"},
+ {k:"eet",q:"مدة الطيران (ساعات:دقائق)؟",html:()=>`<div class="hintb">كم ساعة طيران لين توصل ${esc(MV.arr||"")}</div>${tIn(MV.eet)}`,
+  read:()=>MV.eet=normT($("#v").value),ok:()=>(okT(MV.eet)&&MV.eet!=="00:00")||"دخل المدة مثل 0117"},
+ {k:"tko",q:"وقت الإقلاع (Airborne) Z؟",html:()=>`<div class="zt">الآن ${nowZ()}</div>${tIn(MV.tko,false).replace('oninput="fmtT(this)"','oninput="fmtT(this);mvLiveEA()"')}
+   <div class="chips" style="margin-top:10px"><button class="chip" onclick="$('#v').value=nowZ().slice(0,5);mvLiveEA()">الآن<small>${nowZ()}</small></button></div><div class="live" id="ea">${MV.tko&&MV.eet?eaBadge(MV.tko):""}</div>`,
+  read:()=>MV.tko=normT($("#v").value),ok:()=>okT(MV.tko)||"دخل وقت الإقلاع مثل 0618"},
+ {k:"out",q:"رسالة الموفمنت جاهزة",last:true,html:()=>`<pre class="mvt" id="mvtTxt">${esc(mvtText())}</pre>
+   <div class="row2" style="margin-top:12px"><button class="big" onclick="mvCopy()">نسخ</button><button class="big wa" onclick="mvWA()">واتساب</button></div>
+   <div class="logbox" id="logbox">${mvLogHTML()}</div>`}
+];
+function eaBadge(t){return `<span class="badge g">EA ${addT(t,MV.eet)}Z</span> <span style="font-size:13px;color:var(--mut)">وصول متوقع ${esc(MV.arr)}</span>`}
+function mvLiveEA(){const t=normT($("#v").value);$("#ea").innerHTML=okT(t)?eaBadge(t):""}
+function mvtText(){
+  const d=new Date(MV.date+"T00:00:00Z"),dd=pad(d.getUTCDate())+"."+MON3[d.getUTCMonth()];
+  const pax=(parseInt(MV.ad||0,10)||0)+(parseInt(MV.ch||0,10)||0);
+  const L=["*MVT*",`*${MV.flt}/${dd}-${MV.reg}.${MV.dep}*`,`*AD${hhmm(MV.off)}/${hhmm(MV.tko)}EA${hhmm(addT(MV.tko,MV.eet))} ${MV.arr}*`];
+  if(MV.dlyMode==="DLY")L.push(`${MV.dlc}/${hhmm(MV.dly)}`);
+  L.push(MV.paxMode==="FERRY"?"*FERRY FLIGHT*":MV.paxMode==="VIP"?`*PAX ${pad(parseInt(MV.vip||0,10)||0)}VIP*`:`*PAX ${pax}*`,"","*B REGARDS*",`*${MV.dep} OPS*`);return L.join("\n");
+}
+async function mvCopy(){const t=mvtText();try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();toast("تم النسخ")}}
+function mvWA(){location.href="https://wa.me/?text="+encodeURIComponent(mvtText())}
+
+/* ---------- ربط الموفمنت بسجل الرحلات ---------- */
+function mvSTD(){if(MV.std)return MV.std;if(MV.dlyMode==="DLY"){const[a,b]=MV.off.split(":").map(Number),d=hm2m(MV.dly);const m=((a*60+b-d)%1440+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}return MV.off}
+function mvRec(){
+  const std=mvSTD(),pax=MV.paxMode==="FERRY"?"FERRY":MV.paxMode==="VIP"?pad(parseInt(MV.vip||0,10)||0)+"VIP":String((parseInt(MV.ad||0,10)||0)+(parseInt(MV.ch||0,10)||0));
+  const bags=MV.bags,type=pax==="FERRY"?"FERRY":bags==="CARGO"?"CARGO":"PAX";
+  const r={type,date:MV.date,reg:MV.reg,route:MV.dep+"-"+MV.arr,flt:MV.flt,std,atd:MV.off,delay:delayMin(std,MV.off),dl:MV.dlyMode==="DLY"?MV.dlc:"NIL",pax,bags,src:"MVT"};
+  if(MV.dlyMode==="DLY"&&hm2m(MV.dly)!==Math.max(r.delay,0))r.dlyRec=MV.dly;
+  return r}
+function mvLogHTML(){
+  if(MV.logged)return `<div class="lgdone">تمت إضافة الرحلة في سجل الرحلات</div>`;
+  const r=mvRec();
+  return `<h2>هل تريد إضافة الرحلة في سجل الرحلات؟</h2>
+   <div class="lgrow"><span>STD (Z)</span><input class="inp" id="mvstd" value="${r.std}" inputmode="numeric" maxlength="5" oninput="fmtT(this);MV.std=okT(normT(this.value))?normT(this.value):'';mvLogRef()"></div>
+   <div class="sub">${MV.dlyMode==="DLY"?"محسوب من ستارت موف ناقص الديلاي — عدله لو مختلف":"بدون ديلاي — تأكد من الموعد المجدول"}</div>
+   <table class="rev" id="lgtab">${mvLogRows(r)}</table>
+   <div class="row2" style="margin-top:12px"><button class="big" onclick="mvLog()">إضافة للسجل</button><button class="big ghost" onclick="MV.logged='skip';$('#logbox').innerHTML='<div class=sub>ما تمت الإضافة</div>'">لا</button></div>`}
+function mvLogRows(r){return [["التاريخ",fmtDate(r.date)],["REG",r.reg],["ROUTE",r.route],["FLT NO",r.flt],["ATD",r.atd+"Z"],["DELAY",dispDelay(r)],["DL CODE",r.dl],["PAX",r.pax],["BAGS",r.bags]]
+  .map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join("")}
+function mvLogRef(){const t=$("#lgtab");if(t)t.innerHTML=mvLogRows(mvRec())}
+async function mvLog(){
+  const r=mvRec();if(!okT(r.std)){toast("دخل STD صحيح مثل 06:00");return}
+  const dup=store.list.find(x=>x.date===r.date&&x.flt===r.flt);
+  if(dup&&!await askConfirm("الرحلة مسجلة قبل",`<b dir="ltr">${esc(r.flt)}</b> بتاريخ ${fmtDate(r.date)} موجودة في السجل. تضيفها مرة ثانية؟`,"إضافة"))return;
+  try{const id=await store.add(r);rememberMine(id);MV.logged=id;$("#logbox").innerHTML=mvLogHTML();toast("تمت الإضافة في سجل الرحلات")}catch(e){toast("فشل الحفظ: "+e.message)}
+}
+function mvStart(){MV={date:today(),dep:"MJI",paxMode:"PAX"};mstep=0;mvRender()}
+function mvRender(){
+  while(MSTEPS[mstep].skip&&MSTEPS[mstep].skip())mstep++;
+  const s=MSTEPS[mstep],vis=MSTEPS.filter(x=>!(x.skip&&x.skip())),idx=vis.indexOf(s)+1;
+  app.innerHTML=topBar("MVT — موفمنت داخلي","staff")+`<div class="wrap"><div class="card">
+   <div class="prog"><i style="width:${idx/vis.length*100}%"></i></div>
+   <div class="qn">${s.last?"":`سؤال ${idx} من ${vis.length-1}`}</div><div class="q">${s.q}</div>${s.html()}
+   <div class="err" id="err"></div>
+   <div class="nav">${s.last?`<button class="nx" onclick="mvStart()">موفمنت جديد</button>`:(s.k==="kind"?"":`<button class="nx" onclick="mvNext()">التالي</button>`)}
+   <button class="bk" onclick="mvBack()">${mstep===0?"إلغاء":"رجوع"}</button></div></div></div>`;
+  const v=$("#v");if(v)v.addEventListener("keydown",e=>{if(e.key==="Enter")mvNext()});
+  if(s.k==="pax"&&MV.paxMode==="PAX"){const u=()=>{$("#pt").innerHTML=`<span class="badge g">PAX ${(parseInt($("#v").value||0,10)||0)+(parseInt($("#v2").value||0,10)||0)}</span>`};$("#v").oninput=u;$("#v2").oninput=u;u()}
+}
+function mvNext(){const s=MSTEPS[mstep];s.read&&s.read();const ok=s.ok?s.ok():true;if(ok!==true){$("#err").textContent=ok;return}mstep++;mvRender()}
+function mvBack(){const s=MSTEPS[mstep];s.read&&s.read();if(mstep===0){staffHome();return}mstep--;while(mstep>0&&MSTEPS[mstep].skip&&MSTEPS[mstep].skip())mstep--;mvRender()}
+
 /* ---------- رحلات الموظف: تعديل/حذف خلال ساعتين من التسجيل ---------- */
 const STAFF_EDIT_MIN = 120;   // مدة السماح للموظف بالدقائق
 function mine(){try{return JSON.parse(localStorage.getItem("fmine")||"{}")}catch(e){return{}}}
@@ -751,6 +862,7 @@ const fmtLeft=m=>m>=60?`${Math.floor(m/60)} س ${m%60} د`:`${m} د`;
 function staffHome(){
   const t=store.list.filter(x=>staffCan(x.id)).sort((a,b)=>(mine()[b.id]||0)-(mine()[a.id]||0));
   app.innerHTML=topBar("سجل الرحلات","staff")+`<div class="wrap">
+   <button class="mvtcard" onclick="mvStart()"><b>MVT</b><span>تجهيز رسالة موفمنت<small>داخلية / دولية — جاهزة للنسخ والإرسال على واتساب</small></span></button>
    <button class="big" onclick="startForm()" style="padding:24px;font-size:20px">+ تسجيل رحلة جديدة</button>
    <div style="height:14px"></div><div class="card"><h2>رحلاتك المسجلة</h2>
    <div class="sub">تقدر تعدل أو تحذف الرحلة خلال ساعتين من تسجيلها، وبعدها تختفي من هنا.</div>
